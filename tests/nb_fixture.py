@@ -21,6 +21,8 @@ def make_nb_config(tmp_path: Path) -> Path:
     save_nb_release(release, model, features, {"note": "test"})
     raw = yaml.safe_load((ROOT / "configs/web.yaml").read_text(encoding="utf-8"))
     raw["default_model"] = "nb"
+    for key in raw["models"]:
+        raw["models"][key]["release"] = None
     raw["models"]["nb"]["release"] = str(release)
     raw["models"]["tree"]["release"] = str(ROOT / "artifacts/tree-enron-v1")
     path = tmp_path / "web.yaml"

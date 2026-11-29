@@ -1,0 +1,32 @@
+{
+  "nb": {
+    "fit_seconds": 0.065,
+    "predict_test_seconds": 0.0185,
+    "predict_external_seconds": 0.0546
+  },
+  "tree": {
+    "fit_seconds": 0.1143,
+    "predict_test_seconds": 0.0049,
+    "predict_external_seconds": 0.0172
+  },
+  "lr": {
+    "fit_seconds": 2.68,
+    "predict_test_seconds": 0.0086,
+    "predict_external_seconds": 0.0272
+  },
+  "svm": {
+    "fit_seconds": 3.4521,
+    "predict_test_seconds": 0.0086,
+    "predict_external_seconds": 0.0363
+  },
+  "rf": {
+    "fit_seconds": 3.6611,
+    "predict_test_seconds": 0.1091,
+    "predict_external_seconds": 0.1819
+  },
+  "knn": {
+    "fit_seconds": 0.1089,
+    "predict_test_seconds": 0.4043,
+    "predict_external_seconds": 1.121
+  }
+}

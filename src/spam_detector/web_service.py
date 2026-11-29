@@ -5,16 +5,17 @@ import json
 import math
 from pathlib import Path
 from time import perf_counter
-from typing import Any, Callable
+from typing import Callable
 from uuid import uuid4
 
 import yaml
 
 from .data import sha256
 from .inference import TextPredictor
+from .model_releases import ModelTextPredictor
 from .nb_release import NBTextPredictor
 
-MODEL_IDS = ("tree", "nb", "lr", "svm")
+MODEL_IDS = ("tree", "nb", "lr", "svm", "rf", "knn")
 SCORE_KINDS = {"leaf_fraction", "probability_uncalibrated", "margin", "vote_score"}
 
 
@@ -26,7 +27,7 @@ def load_web_config(path: str | Path, project_root: str | Path) -> dict:
         raise ValueError("max_characters must be a positive integer")
     models = raw.get("models")
     if not isinstance(models, dict) or set(models) != set(MODEL_IDS) or raw.get("default_model") not in models:
-        raise ValueError("Configure the four model IDs and a valid default")
+        raise ValueError("Configure the six model IDs and a valid default")
     resolved = {}
     for model_id, spec in models.items():
         if (not isinstance(spec, dict) or set(spec) != {"name", "adapter", "release"}
@@ -44,17 +45,20 @@ def registry_fingerprint(config: dict) -> str:
     for spec in config["models"].values():
         if spec["release"]:
             root = Path(spec["release"])
-            for filename in ("release.json", "tree.json", "nb.json", "features.json"):
+            for filename in ("release.json", "tree.json", "nb.json", "model.json", "memory.npz", "features.json"):
                 path = root / filename
                 digest.update((sha256(path) if path.is_file() else "missing").encode())
     return digest.hexdigest()
 
 
 def default_loader(spec: dict):
-    if spec["adapter"] == "tree":
+    adapter = spec["adapter"]
+    if adapter == "tree":
         return TextPredictor(spec["release"])
-    if spec["adapter"] == "nb":
+    if adapter == "nb":
         return NBTextPredictor(spec["release"])
+    if adapter in ("lr", "svm", "rf", "knn"):
+        return ModelTextPredictor(spec["release"], expected_adapter=adapter)
     raise ValueError("Adapter not implemented")
 
 
@@ -126,7 +130,10 @@ class PredictionService:
             "path": raw.get("path", []), "leaf_training_samples": raw.get("leaf_training_samples"),
             "matched_features": raw.get("matched_features"), "unique_tokens": raw.get("unique_tokens"),
             "top_words": raw.get("top_words", []),
-            "warning": "Không có từ nào khớp bộ đặc trưng. Dự đoán dựa trên các nhánh vắng từ đã học." if raw.get("warning") else None,
+            "word_contributions": raw.get("word_contributions", {}),
+            "vote_details": raw.get("vote_details"),
+            "neighbor_details": raw.get("neighbor_details"),
+            "warning": "Không có từ nào khớp bộ đặc trưng. Dự đoán dựa trên tham số hoặc nhánh mặc định đã học." if raw.get("warning") else None,
         }
 
     def predict(self, subject: str, body: str, mode: str = "single", model_id: str = "tree") -> dict:
@@ -136,7 +143,7 @@ class PredictionService:
         if mode == "single" and model_id not in self.ready_ids:
             raise ValueError("Mô hình đã chọn chưa sẵn sàng.")
         if mode == "ensemble" and not self.ensemble_available():
-            raise ValueError("Ensemble cần đủ 4 mô hình và trọng số validation khớp release.")
+            raise ValueError("Ensemble cần đủ 6 mô hình và trọng số validation khớp release.")
         ids = [model_id] if mode == "single" else self.ready_ids
         if not ids:
             raise ValueError("Chưa có mô hình sẵn sàng. Vui lòng kiểm tra cấu hình release.")
@@ -149,7 +156,7 @@ class PredictionService:
         if mode == "single" and model_id == "nb" and results and results[0]["matched_features"] == 0:
             raise ValueError("Không dự đoán được: email không chứa từ nào trong bộ từ vựng của mô hình.")
         ensemble = None
-        if mode == "ensemble" and not errors and len(results) == 4:
+        if mode == "ensemble" and not errors and len(results) == len(MODEL_IDS):
             weights = self.config["ensemble"]["weights"]
             score = sum(weights[row["model_id"]] * row["label"] for row in results)
             ensemble = {"label": int(score >= 0.5), "score_value": score, "score_kind": "vote_score"}

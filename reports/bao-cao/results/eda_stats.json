@@ -1,0 +1,112 @@
+{
+  "enron_raw_rows": 5171,
+  "enron_clean_rows": 4993,
+  "enron_overall": {
+    "count": 4993,
+    "mean_chars": 1069.4,
+    "median_chars": 557.0,
+    "mean_words": 168.0,
+    "median_words": 88.0,
+    "pct_has_url": 12.2,
+    "pct_has_money": 15.0,
+    "pct_has_exclamation": 24.7,
+    "pct_high_uppercase": 0.0
+  },
+  "enron_ham": {
+    "count": 3531,
+    "mean_chars": 994.9,
+    "median_chars": 538.0,
+    "mean_words": 158.8,
+    "median_words": 87.0,
+    "pct_has_url": 3.8,
+    "pct_has_money": 11.3,
+    "pct_has_exclamation": 13.7,
+    "pct_high_uppercase": 0.0
+  },
+  "enron_spam": {
+    "count": 1462,
+    "mean_chars": 1249.3,
+    "median_chars": 589.0,
+    "mean_words": 190.0,
+    "median_words": 90.5,
+    "pct_has_url": 32.4,
+    "pct_has_money": 24.0,
+    "pct_has_exclamation": 51.3,
+    "pct_high_uppercase": 0.0
+  },
+  "spamassassin_raw_rows": 6046,
+  "spamassassin_clean_rows": 5267,
+  "spamassassin_ham": 3912,
+  "spamassassin_spam": 1355,
+  "spamassassin_quality": {
+    "source": "spamassassin",
+    "raw_rows": 6046,
+    "raw_labels": {
+      "1": 1896,
+      "0": 4150
+    },
+    "empty_or_no_tokens_removed": 5,
+    "duplicate_rows_removed": 241,
+    "conflicting_rows_removed": 533,
+    "conflicting_groups": 1,
+    "kept_rows": 5267,
+    "kept_labels": {
+      "0": 3912,
+      "1": 1355
+    },
+    "raw_sha256": "f4ed99c846d34ba351b0fba16724700f9f2ac6371ec0c97b86bfb9de738317db",
+    "accounting_valid": true,
+    "dedup_policy": "NFKC + casefold + whitespace normalization; one per group; conflicts removed",
+    "limitation": "No fuzzy near-duplicate, thread, sender or chronological split"
+  },
+  "key_word_doc_rates": {
+    "enron": {
+      "ham_pct": 40.4,
+      "spam_pct": 0.0
+    },
+    "2000": {
+      "ham_pct": 41.7,
+      "spam_pct": 2.7
+    },
+    "hpl": {
+      "ham_pct": 30.4,
+      "spam_pct": 0.0
+    },
+    "daren": {
+      "ham_pct": 28.1,
+      "spam_pct": 0.0
+    },
+    "gas": {
+      "ham_pct": 29.9,
+      "spam_pct": 1.5
+    },
+    "meter": {
+      "ham_pct": 21.7,
+      "spam_pct": 0.0
+    },
+    "http": {
+      "ham_pct": 3.8,
+      "spam_pct": 32.4
+    },
+    "2004": {
+      "ham_pct": 0.0,
+      "spam_pct": 8.1
+    },
+    "money": {
+      "ham_pct": 1.4,
+      "spam_pct": 12.7
+    },
+    "click": {
+      "ham_pct": 2.8,
+      "spam_pct": 14.3
+    },
+    "prescription": {
+      "ham_pct": 0.0,
+      "spam_pct": 6.6
+    },
+    "pills": {
+      "ham_pct": 0.0,
+      "spam_pct": 3.5
+    }
+  }
+}

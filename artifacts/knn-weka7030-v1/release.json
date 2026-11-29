@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "preprocessing_version": 1,
+  "model": "self_written_knn",
+  "adapter": "knn",
+  "metadata": {
+    "train_rows": 3495,
+    "test_rows": 1498,
+    "external_rows": 5267,
+    "k": 1000,
+    "train_sha256": "9256756a9110728fc9cbd46213d3ccc60882f2fedd8bead9037facb60617de1f",
+    "test_sha256": "2739cb58fc1ea26c6b2193cab1e0cf53b978f02badc59f7809aa384b4478900a",
+    "parameters": {
+      "k": 5,
+      "metric": "cosine",
+      "weights": "distance"
+    }
+  },
+  "checksums": {
+    "model.json": "31ce9a3cae24861d5d4992d821a8527cadd4fa2dc8d5543e62d060206dc4c5a3",
+    "memory.npz": "3692ac6acbe4c8ca881751377623e278749065e1e8f09ba3a3cf8cf087490477",
+    "features.json": "837b70d6bd7d1824701660c9ecb803326bcc09e4e5ae3aeed6b03ddd2c154c5b"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": 1,
+  "preprocessing_version": 1,
+  "model": "self_written_rf",
+  "adapter": "rf",
+  "metadata": {
+    "train_rows": 3495,
+    "test_rows": 1498,
+    "external_rows": 5267,
+    "k": 1000,
+    "train_sha256": "9256756a9110728fc9cbd46213d3ccc60882f2fedd8bead9037facb60617de1f",
+    "test_sha256": "2739cb58fc1ea26c6b2193cab1e0cf53b978f02badc59f7809aa384b4478900a",
+    "parameters": {
+      "n_estimators": 50,
+      "max_depth": 18,
+      "min_samples_split": 4,
+      "min_samples_leaf": 1,
+      "max_features": "sqrt",
+      "seed": 42
+    }
+  },
+  "checksums": {
+    "model.json": "b4378e8f1eb2582c7bba2038660b6d4e2879dbfa5d44c07d4d1afc430241045c",
+    "features.json": "837b70d6bd7d1824701660c9ecb803326bcc09e4e5ae3aeed6b03ddd2c154c5b"
+  }
+}

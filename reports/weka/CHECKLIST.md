@@ -167,11 +167,24 @@ Kết quả cần có: `data\train_vec.arff` và `data\test_vec.arff`.
 | Số bản ghi train / test | |
 | Ghi chú bất thường (nếu có) | |
 
+## Bước 10 – Mở rộng thêm 4 mô hình Weka (Logistic, SMO, RandomForest, IBk)
+
+Giữ nguyên `FilteredClassifier` + `MultiFilter` như bước 6, thay `classifier` lần lượt bằng:
+1. `weka.classifiers.functions.Logistic -R 1.0 -M 100`
+2. `weka.classifiers.functions.SMO -C 1.0 -N 0 -K "weka.classifiers.functions.supportVector.PolyKernel -E 1.0"`
+3. `weka.classifiers.trees.RandomForest -I 100 -K 0 -S 1`
+4. `weka.classifiers.lazy.IBk -K 5 -I`
+
+Có thể chạy tự động toàn bộ 3 chế độ kiểm thử + `10×10 CV` cho 4 mô hình mới và gộp `experiment_6models.arff` bằng lệnh:
+
+```powershell
+.venv\Scripts\python -m spam_detector.cli run-weka-benchmark
+```
+
 ## Danh sách file phải có khi xong
 
 - `figures\hinh-01.png` … `figures\hinh-24.png`
 - `data\enron_dedup.arff`, `data\train.arff`, `data\test.arff`, `data\train_vec.arff`, `data\test_vec.arff`
-- `results\nb_training.txt`, `nb_cv.txt`, `nb_test.txt`, `nb_test_predictions.csv`
-- `results\j48_training.txt`, `j48_cv.txt`, `j48_test.txt`
-- `results\experimenter.txt` (và `experiment.exp`, `experiment.arff`)
+- `results\{nb,j48,logistic,smo,rf,ibk}_{training,cv,test}.txt`, `nb_test_predictions.csv`
+- `results\experiment_6models.arff` (gộp đủ 6 mô hình × 100 fold) và `exp_6models_*.txt`
 - Bảng số liệu ở trên đã điền đầy đủ

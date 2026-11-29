@@ -1,0 +1,58 @@
+
+Time taken to test model on training data: 2.4 seconds
+
+=== Error on training data ===
+
+Correctly Classified Instances        3311               94.7353 %
+Incorrectly Classified Instances       184                5.2647 %
+Kappa statistic                          0.8682
+Mean absolute error                      0.0526
+Root mean squared error                  0.2294
+Relative absolute error                 12.6414 %
+Root relative squared error             50.285  %
+Total Number of Instances             3495     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.992    0.160    0.937      0.992    0.964      0.873    0.916     0.935     ham
+                 0.840    0.008    0.979      0.840    0.904      0.873    0.916     0.869     spam
+Weighted Avg.    0.947    0.115    0.949      0.947    0.946      0.873    0.916     0.916     
+
+
+=== Confusion Matrix ===
+
+    a    b   <-- classified as
+ 2443   19 |    a = ham
+  165  868 |    b = spam
+
+Time taken to perform cross-validation: 99.69 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances        3245               92.8469 %
+Incorrectly Classified Instances       250                7.1531 %
+Kappa statistic                          0.8195
+Mean absolute error                      0.0715
+Root mean squared error                  0.2675
+Relative absolute error                 17.1757 %
+Root relative squared error             58.6137 %
+Total Number of Instances             3495     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.984    0.204    0.920      0.984    0.951      0.826    0.890     0.916     ham
+                 0.796    0.016    0.955      0.796    0.868      0.826    0.890     0.820     spam
+Weighted Avg.    0.928    0.149    0.930      0.928    0.926      0.826    0.890     0.888     
+
+
+=== Confusion Matrix ===
+
+    a    b   <-- classified as
+ 2423   39 |    a = ham
+  211  822 |    b = spam
+

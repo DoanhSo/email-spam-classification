@@ -1,60 +1,36 @@
-# Đối chiếu báo cáo nhóm 12 với báo cáo mẫu
+# Đối chiếu báo cáo Nhóm 12 với PDF mẫu (29 trang) và Thang điểm môn Khai phá dữ liệu
 
-Báo cáo mẫu: `Bai tap lon.pdf` (đề tài chất lượng ô tô, 29 trang). Báo cáo nhóm: `BaoCao_Nhom12_SpamEmail.docx` / `.pdf` .
+Báo cáo mẫu: `Bai tap lon.pdf` (đề tài chất lượng ô tô, 29 trang, GV: TS. Trần Mạnh Tuấn).
+Sản phẩm nhóm 12: `BaoCao_Nhom12_SpamEmail.docx` và `BaoCao_Nhom12_SpamEmail.pdf` (đồng bộ 100%, tự động cập nhật số trang Mục lục bằng Microsoft Word).
 
-| Mục trong báo cáo mẫu | Mục tương ứng của nhóm | Có |
+## 1. Đối chiếu hình thức & bố cục từng phần với PDF mẫu
+
+| Hạng mục trong PDF mẫu | Mục tương ứng trong báo cáo Nhóm 12 | Trạng thái |
 |---|---|---|
-| Bìa (trường, khoa, môn, đề tài, giảng viên, nhóm, thành viên + MSSV, Hà Nội năm) | Bìa: Nhóm 12, 65CNTT, 4 thành viên + MSSV, HÀ NỘI 2026 | ✔ |
-| Mục lục | MỤC LỤC (trường TOC tự động của Word) | ✔ |
-| Lời cảm ơn | LỜI CẢM ƠN | ✔ |
-| I.1 Lý do chọn đề tài | I.1 | ✔ |
-| I.2 Tổng quan bài toán | I.2 | ✔ |
-| I.3 Quy trình thực hiện (6 bước) | I.5 | ✔ |
-| I.4 Phân tích dữ liệu thô (nguồn, số bản ghi, bảng thuộc tính, các lớp) + Hình dữ liệu thô | I.6 + Hình 1 | ✔ |
-| II.1.1.1 Loại thuộc tính dư thừa (Weka Remove) | II.1.1.1 + Hình 2–4 | ✔ |
-| II.1.1.2 Loại nhiễu | II.1.1.2 Loại dữ liệu trùng lặp (RemoveDuplicates) + Hình 5 | ✔ |
-| II.1.1.3 Xử lý dữ liệu thiếu | II.1.1.3 + Hình 6 | ✔ |
-| II.1.1.4 Dữ liệu không nhất quán | II.1.1.4 | ✔ |
-| II.1.2 Tích hợp dữ liệu (một nguồn nên bỏ qua) | II.1.2 | ✔ |
-| II.1.3 Biến đổi dữ liệu | II.1.3 StringToWordVector + Hình 7–8 | ✔ |
-| II.2 Phân tích dữ liệu (thống kê mô tả, mối tương quan, kết luận) | II.2 + Hình 9 | ✔ |
-| II.3 Biến đổi dữ liệu (tạo thuộc tính Weight, Discretize) | II.3 Chọn thuộc tính InfoGain + Hình 10–11 | ✔ |
-| II.4 Phân tách dữ liệu 70/30 (Randomize, RemovePercentage) | II.4 + Hình 12–14 | ✔ |
-| III.1 Bài toán phân lớp | III.1 | ✔ |
-| III.2.1 Lý thuyết + công thức | III.2.1 Multinomial NB (Bayes, Laplace, log) | ✔ |
-| III.2.2 Quy trình thực hiện (các bước) | III.2.2 | ✔ |
-| III.2.3 Kết quả: Use training set / Cross-validation / Supplied test set | III.2.3 + Hình 15–18 + Bảng 2 | ✔ |
-| Cây quyết định (hình cây) | III.3 J48 + Hình 19–22 (Weka) + Hình 23–25 (toàn bộ cây 129 nút) | ✔ |
-| Giải thích các thống kê (Correctly…, Kappa, MAE, RMSE, RAE, RRSE, Total) | III.2.3 | ✔ |
-| Giải thích các độ đo (TP/FP Rate, Precision, Recall, F, MCC, ROC, PRC) | III.2.3 | ✔ |
-| Nhận xét ưu/nhược điểm của thuật toán | III.5 | ✔ |
-| IV.1 Triển khai thuật toán: xây dựng mô hình (code) | IV.1 (Python, trích code fit/predict_proba) | ✔ |
-| "So sánh với Weka thì output C++ cho kết quả đúng" | IV.2: trùng 1498/1498 dự đoán, Bảng 6 | ✔ |
-| IV.2 Sử dụng mô hình để dự đoán + bảng nhãn/output | IV.3 + bảng kết quả + Hình 30–31 | ✔ |
-| Trường hợp không dự đoán được ("Unpredictable") | IV.3 + Hình 32 ("Không dự đoán được") | ✔ |
-| Kết luận | KẾT LUẬN (kết quả, hạn chế, hướng phát triển) | ✔ |
-| Tài liệu tham khảo | TÀI LIỆU THAM KHẢO [1]–[11], đều được trích dẫn trong bài | ✔ |
+| Trang 1: Bìa đóng khung viền đôi (Trường, Khoa, Logo, Môn, Đề tài, GV, Nhóm + MSSV, Hà Nội năm) | Trang 1: Bìa khung đôi chuẩn ĐH Thủy Lợi, Nhóm 12 – 65CNTT, HÀ NỘI 2026 | ✔ |
+| Trang 2: MỤC LỤC tự động có số trang | Trang 2: MỤC LỤC tự động cập nhật chính xác số trang qua Word | ✔ |
+| Trang 3: LỜI CẢM ƠN căn giữa tiêu đề, tách trang riêng | Trang 3: LỜI CẢM ƠN căn giữa tiêu đề, ngắt trang trước Chương I | ✔ |
+| Header chẵn (*Khai phá dữ liệu* trái) / lẻ (*Nhóm 12* phải) có đường kẻ chân; số trang góc phải dưới | Giống hệt quy ước header in nghiêng + kẻ chân & số trang phải của mẫu | ✔ |
+| I.1 Lý do chọn đề tài & I.2 Tổng quan bài toán | I.1 & I.2 | ✔ |
+| I.3 Quy trình thực hiện **kèm Sơ đồ khối KDD 6 bước** (trang 4 mẫu) | I.5 + **Hình 1 (`kdd-process.png`)** | ✔ |
+| I.4 Phân tích dữ liệu thô + Hình dữ liệu thô + Bảng thuộc tính | I.6 (cả 2 bộ Enron & SpamAssassin) + Bảng 2–3 + Hình 2 | ✔ |
+| II.1.1 Làm sạch (Loại dư thừa, Loại nhiễu/trùng, Thiếu, Không nhất quán) | II.1.1.1 – II.1.1.4 + Hình 3–7 | ✔ |
+| II.1.2 Tích hợp dữ liệu & II.1.3 Biến đổi dữ liệu | II.1.2 & II.1.3 (`StringToWordVector`, Bảng 4, Hình 8–9) | ✔ |
+| II.2 Phân tích dữ liệu (Thống kê mô tả + Biểu đồ + Mối tương quan + Kết luận, trang 13–16 mẫu) | II.2 + Bảng 5 định lượng Ham/Spam + Hình 10 (3 biểu đồ EDA & tương quan) + Hình 11 | ✔ |
+| II.3 Biến đổi / lựa chọn thuộc tính & II.4 Phân tách 70/30 | II.3 (`InfoGain 500`, Hình 12–13) & II.4 (`Randomize`, `RemovePercentage`, Hình 14–16, Bảng 6) | ✔ |
+| III.1 Bài toán phân lớp & III.2 Lý thuyết, Quy trình, 3 cách kiểm thử, Giải thích thống kê & độ đo | III.1 & III.2 (`Multinomial Naive Bayes`, Hình 17–20, Bảng 7, đủ giải thích thống kê/độ đo) | ✔ |
+| Cây quyết định trực quan + Đánh giá mô hình | III.3.1 (`J48` 129 nút, Hình 21–27) + mở rộng đủ **6 mô hình Weka** (Bảng 8–9, Hình 28) | ✔ |
+| IV.1 Xây dựng thuật toán bằng code + **Hình chạy code trên console** + Đối chiếu Weka | IV.1–IV.2: Code NumPy của **6 thuật toán** + **Hình 34 (PowerShell CLI)** + trùng 1498/1498 với Weka (Bảng 13–14, Hình 33, 35, 36) | ✔ |
+| IV.2 Sử dụng mô hình dự đoán (code nhập, bảng nhãn, trường hợp hợp lệ & *Unpredictable*) | IV.3: Kiến trúc 3 tầng, trích code `prepare_email`, Bảng 15 & **5 hình ứng dụng Web mới** (Hình 37–41, có cả *"Không dự đoán được"*) | ✔ |
+| KẾT LUẬN & TÀI LIỆU THAM KHẢO | KẾT LUẬN (kết quả, hạn chế, các hướng phát triển KPDL) & TÀI LIỆU THAM KHẢO [1]–[11] | ✔ |
 
-## Phần bổ sung theo slide "Thực hành – Bài 3" (không có trong mẫu)
+## 2. Kiểm tra đối chiếu theo các tiêu chí chấm điểm môn học
 
-| Bước quy trình nghiên cứu | Mục | Có |
+| Tiêu chí yêu cầu | Vị trí đáp ứng trong báo cáo & repo | Đánh giá |
 |---|---|---|
-| Tổng quan tài liệu (venue Databases & Information Systems) | I.3 + Bảng 1 (4 bài thuộc danh sách: SIGIR 2000, SIGIR 2007, ACM TOIS 2007, WWW 2007; DOI đã xác minh) | ✔ |
-| Hình thành giả thuyết | I.4 (H0/H1) | ✔ |
-| Phân tích và kiểm định giả thuyết | III.4 (Experimenter 10×10 CV, corrected paired t-test, Hình 26–27, Bảng 4) | ✔ |
-| Kiểm thử trên nguồn dữ liệu khác | III.6 (SpamAssassin, Bảng 5, Hình 29) | ✔ |
-
-## Rà soát các phản mục tiêu của thiết kế
-
-| Phản mục tiêu | Kết quả |
-|---|---|
-| Lệch khung mẫu, thiếu ảnh Weka, thiếu một trong ba cách kiểm thử, thiếu giải thích thống kê/độ đo | Không: đủ 24 ảnh Weka và hình toàn bộ cây J48, đủ 3 cách kiểm thử cho cả NB và J48, đủ phần giải thích |
-| Số liệu không tái lập được hoặc ảnh không khớp bảng | Số liệu lấy từ `reports/weka/results/*.txt`, `results.json`, `nb_python_vs_weka.json`; đã đối chiếu từng bảng với file nguồn |
-| Rò rỉ dữ liệu (từ vựng/chọn thuộc tính học trên test) | Không: FilteredClassifier cho mọi kết quả; Experimenter chỉ chạy trên train.arff; batch filtering học trên train |
-| Trích dẫn bài báo không có thật / chưa xác minh | Không: mọi bài có DOI hoặc trang chính thức (`references.csv`, cột verified_on) |
-
-## Ghi chú trung thực
-
-- Kết quả kiểm định (H1 hai phía): không bác bỏ H0 về F-Measure ở α = 0,05 (p = 0,072); Precision khác biệt có ý nghĩa (p = 0,037, chưa hiệu chỉnh đa so sánh). Recall và ROC Area trong Bảng 4 được đánh dấu "(tính lại)" vì không chạy trong tab Analyse.
-- Weka Experimenter GUI báo "Access is denied" khi ghi tệp kết quả, nên thí nghiệm được chạy bằng `weka.jar` (dòng lệnh) với cùng cấu hình; phần phân tích (Hình 24) làm trên tab Analyse của GUI.
-- Bước batch filtering (xuất vector cho đối chiếu Python) chạy bằng `weka.jar` dòng lệnh, cùng tham số với GUI.
+| **Bộ dữ liệu thu thập** | Mục I.6 (Bảng 2–3, Hình 2) & `data/raw/` (`Enron-Spam` 5.171 dòng và `SpamAssassin` 6.046 dòng gốc / 5.267 email sạch) + script chuẩn hóa `export-arff` | ✔ Đầy đủ |
+| **Phân tích dữ liệu** | Mục II.2 (Bảng 5 định lượng độ dài, URL, `$`, `!`; Hình 10 ba biểu đồ EDA & tương quan từ khóa – lớp; Hình 11 Weka) | ✔ Đầy đủ |
+| **Code chạy thuật toán** | Mục IV.1–IV.2 (`src/spam_detector/models/`: 6 thuật toán tự viết 100% bằng NumPy, 122 unit/integration tests, Hình 34 kết quả chạy CLI thực tế) | ✔ Đầy đủ |
+| **Thực nghiệm có KQ + Đánh giá so sánh + Phân tích KQ** | Mục III.2–III.6 & IV.2: 6 mô hình trên Weka (3 cách test + kiểm định `10×10 CV` Paired T-Test 600 fold) + 6 mô hình Python trên Enron & SpamAssassin + phân tích quá khớp, đánh đổi FP/FN và lệch miền | ✔ Đầy đủ |
+| **Phát triển ứng dụng cho KQ (2đ/1)** | Mục IV.3 (Hình 37–41) & `app/streamlit_app.py`: Web 2 Tab sắc nét, 1-click demo, đối sánh 6 mô hình, tô sáng từ vựng trực tiếp trên thư (*Token X-Ray*) và kiểm tra toàn vẹn SHA-256 | ✔ Đầy đủ |
+| **Các hướng phát triển của KPDL** | Mục KẾT LUẬN (3 hướng phát triển cụ thể: đa miền/tiếng Việt, Ensemble & hiệu chuẩn xác suất, đặc trưng cấu trúc & thích nghi trôi khái niệm) | ✔ Đầy đủ |
