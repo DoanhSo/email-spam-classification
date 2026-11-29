@@ -12,10 +12,18 @@ models:
   lr:
     name: Logistic Regression
     adapter: lr
-    release: null
+    release: artifacts/lr-weka7030-v1
   svm:
     name: Linear SVM
     adapter: svm
-    release: null
-# Enable only after all four real adapters/releases and validation weights exist.
+    release: artifacts/svm-weka7030-v1
+  rf:
+    name: Random Forest
+    adapter: rf
+    release: artifacts/rf-weka7030-v1
+  knn:
+    name: k-NN (k=5)
+    adapter: knn
+    release: artifacts/knn-weka7030-v1
+# Enable only after all six real adapters/releases and validation weights exist.
 ensemble: null

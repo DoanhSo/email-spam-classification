@@ -2,89 +2,83 @@
 
 ## 1. Lý do chọn đề tài
 
-Thư điện tử vẫn là kênh trao đổi chính trong công việc và học tập. Tuy nhiên, một phần lớn lưu lượng thư là thư rác: quảng cáo không mong muốn, mời chào đầu tư, bán thuốc, và nguy hiểm hơn là thư lừa đảo nhằm đánh cắp tài khoản hay tiền bạc. Thư rác khiến người dùng mất thời gian lọc thư, làm đầy hộp thư và có thể khiến thư quan trọng bị bỏ sót. Lọc thủ công hoặc lọc theo danh sách từ khóa cố định không theo kịp tốc độ thay đổi nội dung của thư rác. Vì vậy cần một hệ thống tự học từ dữ liệu thư đã gán nhãn để phân biệt thư rác với thư hợp lệ. Đây là một bài toán phân lớp điển hình của khai phá dữ liệu. Nhóm em chọn đề tài "Hệ thống phát hiện email spam/rác" để vận dụng quy trình khai phá dữ liệu đã học vào một vấn đề thực tế và gần gũi.
+Thư điện tử vẫn là kênh trao đổi chính trong công việc, học tập và giao dịch thương mại. Tuy nhiên, một phần lớn lưu lượng thư toàn cầu là thư rác (*spam*): quảng cáo hàng giả, mời chào đầu tư, bán dược phẩm trái phép, và nguy hiểm hơn là thư giả mạo lừa đảo (*phishing*) nhằm đánh cắp tài khoản hay chiếm đoạt tài sản. Thư rác khiến người dùng tốn thời gian sàng lọc, làm đầy bộ nhớ hộp thư và dễ khiến các thư công việc quan trọng bị bỏ sót. Các bộ lọc thủ công dựa trên danh sách địa chỉ chặn hoặc từ khóa tĩnh nhanh chóng trở nên lạc hậu trước sự biến đổi liên tục của kẻ phát tán thư rác. Vì vậy, xây dựng hệ thống tự động học quy luật phân biệt thư rác và thư hợp lệ từ kho dữ liệu thực tế là bài toán phân lớp kinh điển, mang giá trị ứng dụng thiết thực của Khai phá dữ liệu. Nhóm em chọn đề tài **"Hệ thống phát hiện email spam/rác bằng phương pháp phân lớp"** để vận dụng trọn vẹn quy trình khai phá dữ liệu từ khâu chuẩn bị dữ liệu, huấn luyện – kiểm định đa mô hình đến phát triển ứng dụng dự đoán tường minh.
 
 ## 2. Tổng quan bài toán
 
-Tập dữ liệu gồm các email tiếng Anh, mỗi email có nội dung văn bản (tiêu đề và thân thư) và nhãn cho biết đó là thư hợp lệ hay thư rác. Bài toán là xây dựng mô hình phân lớp nhị phân xác định một email mới thuộc lớp nào:
+Tập dữ liệu đầu vào gồm các bức thư điện tử tiếng Anh, mỗi bản ghi chứa nội dung văn bản (tiêu đề *Subject* và phần thân thư *Body*) cùng nhãn lớp thực tế. Mục tiêu của bài toán là học hàm phân lớp nhị phân $f: \mathcal{X} \to \{0, 1\}$ gán nhãn cho một email mới thuộc một trong hai lớp:
 
-- **ham**: thư hợp lệ (không phải thư rác);
-- **spam**: thư rác.
+- **ham (0)**: thư hợp lệ (công việc, trao đổi cá nhân bình thường);
+- **spam (1)**: thư rác (quảng cáo không mong muốn, thư rác thương mại, lừa đảo).
 
-Lớp spam được coi là lớp dương tính (positive) khi tính các độ đo Precision, Recall và F-Measure.
+Khi tính các độ đo đánh giá phân lớp như Precision, Recall và F-Measure, lớp **spam** được quy ước là lớp dương tính (*positive class*).
 
 ## 3. Tổng quan tài liệu nghiên cứu
 
-Để xác định hướng tiếp cận, nhóm khảo sát các công trình về lọc thư rác. Ưu tiên các bài đăng ở những hội nghị và tạp chí thuộc nhóm *Databases & Information Systems* của Google Scholar Metrics [8], gồm ACM SIGIR, International World Wide Web Conference (WWW) và ACM Transactions on Information Systems (TOIS).
+Để xác định phương pháp tiếp cận có cơ sở khoa học, nhóm khảo sát các công trình nền tảng về lọc thư rác, ưu tiên những bài đăng tại các hội nghị và tạp chí uy tín thuộc danh mục *Databases & Information Systems* của Google Scholar Metrics [8] gồm ACM SIGIR, International World Wide Web Conference (WWW) và ACM Transactions on Information Systems (TOIS).
 
-Lọc thư rác bằng học máy bắt đầu từ cuối thập niên 1990. Sahami và cộng sự [2] là những người đầu tiên đưa bộ phân lớp Bayes vào bài toán lọc thư rác. Họ chỉ ra rằng các luật viết tay ít hiệu quả. Các tác giả còn bổ sung những đặc trưng riêng của thư rác, ngoài nội dung văn bản, vào mô hình xác suất. Androutsopoulos và cộng sự [3] (SIGIR 2000) so sánh Naive Bayes với bộ lọc dựa trên từ khóa trên thư cá nhân. Kết quả cho thấy Naive Bayes vượt trội so với cách lọc theo từ khóa. Nhóm tác giả cũng nhấn mạnh rằng nếu tính chi phí của việc chặn nhầm thư hợp lệ, bộ lọc cần có thêm cơ chế an toàn.
+Lọc thư rác bằng học máy khởi nguồn từ công trình của Sahami và cộng sự [2] (1998) khi đưa mạng Bayes vào phân loại văn bản email và chứng minh cách học xác suất từ dữ liệu vượt trội so với bộ luật viết tay. Androutsopoulos và cộng sự [3] (SIGIR 2000) thực nghiệm trên thư cá nhân và chỉ ra rằng việc chặn nhầm thư hợp lệ (*False Positive*) gây thiệt hại lớn hơn nhiều so với bỏ sót thư rác, đòi hỏi phải theo dõi sát Precision bên cạnh Accuracy. Năm 2006, Metsis và cộng sự [4] xây dựng bộ dữ liệu chuẩn **Enron-Spam** và đối sánh 5 biến thể Naive Bayes, qua đó khẳng định Multinomial/Flexible Bayes là đường cơ sở mạnh trên túi từ thưa. Về các họ mô hình mở rộng, Cormack và Lynam [5] (ACM TOIS 2007) chuẩn hóa giao thức đánh giá bộ lọc với khoảng tin cậy thống kê; Sculley và Wachman [6] (SIGIR 2007) chứng minh hiệu quả cao của máy vector hỗ trợ tuyến tính (Linear SVM) trên văn bản nhiều chiều; trong khi Fette và cộng sự [7] (WWW 2007) ứng dụng Rừng ngẫu nhiên (*Random Forest*) đạt độ chính xác vượt SpamAssassin trong phát hiện email lừa đảo.
 
-Metsis và cộng sự [4] nhận thấy có nhiều biến thể Naive Bayes nhưng tài liệu lọc thư rác thường không phân biệt. Họ đánh giá năm biến thể trên sáu tập dữ liệu mới, gọi là **Enron-Spam**, ghép thư hợp lệ của nhân viên Enron với thư rác. Đây là nguồn gốc của bộ dữ liệu Enron mà nhóm sử dụng. Về phương pháp đánh giá, Cormack và Lynam [5] (ACM TOIS 2007) thử nghiệm 11 biến thể của 6 bộ lọc mã nguồn mở trên chuỗi thư theo thời gian, và báo cáo khoảng tin cậy cho mọi độ đo. Sculley và Wachman [6] (SIGIR 2007) đề xuất *Relaxed Online SVM*, giảm đáng kể chi phí tính toán của SVM trong lọc thư rác trực tuyến. Ở bài toán gần với thư rác là thư lừa đảo (phishing), Fette và cộng sự [7] (WWW 2007) xây dựng bộ lọc PILFER từ các đặc trưng của email, cho kết quả tốt hơn SpamAssassin.
-
-Bảng 1: Tóm tắt các công trình liên quan
+Bảng 1: Tóm tắt các công trình nghiên cứu liên quan
 
 | TT | Tác giả (năm) | Nơi công bố | Dữ liệu | Phương pháp | Kết quả chính |
-|---|------|-----|------|--------|--------|
-| 1 | Sahami và cs. (1998) [2] | AAAI Workshop | Thư người dùng | Bộ phân lớp Bayes, đặc trưng văn bản và đặc trưng riêng của thư rác | Bayes hiệu quả hơn luật viết tay |
-| 2 | Androutsopoulos và cs. (2000) [3] | ACM SIGIR ★ | Thư cá nhân (Ling-Spam) | Naive Bayes so với lọc theo từ khóa | Naive Bayes tốt hơn; cần tính chi phí chặn nhầm |
-| 3 | Metsis và cs. (2006) [4] | CEAS | Enron-Spam (6 tập) | 5 biến thể Naive Bayes | Công bố bộ Enron-Spam; so sánh các biến thể NB |
-| 4 | Cormack, Lynam (2007) [5] | ACM TOIS ★ | Chuỗi thư theo thời gian | 11 biến thể của 6 bộ lọc mã nguồn mở | Phương pháp đánh giá trực tuyến có khoảng tin cậy |
-| 5 | Sculley, Wachman (2007) [6] | ACM SIGIR ★ | Dữ liệu TREC Spam | Relaxed Online SVM | Giảm chi phí tính toán, giữ hiệu quả lọc |
-| 6 | Fette và cs. (2007) [7] | WWW ★ | Thư lừa đảo và thư hợp lệ | Đặc trưng email và học máy (PILFER) | Tốt hơn SpamAssassin trên thư lừa đảo |
+|---|---|---|---|---|---|
+| 1 | Sahami và cs. (1998) [2] | AAAI Workshop | Thư người dùng | Bộ phân lớp Bayes trên túi từ | Học xác suất vượt trội so với luật viết tay |
+| 2 | Androutsopoulos và cs. (2000) [3] | ACM SIGIR ★ | Ling-Spam | Naive Bayes so với lọc từ khóa | Cần kiểm soát chặt lỗi chặn nhầm thư thật |
+| 3 | Metsis và cs. (2006) [4] | CEAS | Enron-Spam (6 tập) | 5 biến thể Naive Bayes | Công bố chuẩn Enron-Spam; đánh giá họ NB |
+| 4 | Cormack, Lynam (2007) [5] | ACM TOIS ★ | Chuỗi thư thực tế | 6 họ bộ lọc mã nguồn mở | Chuẩn hóa đánh giá có kiểm định thống kê |
+| 5 | Sculley, Wachman (2007) [6] | ACM SIGIR ★ | TREC Spam | Linear SVM trực tuyến | Tốc độ cao, phân tách tốt không gian nhiều chiều |
+| 6 | Fette và cs. (2007) [7] | WWW ★ | Email phishing/ham | Random Forest (PILFER) | Giảm mạnh phương sai so với cây quyết định đơn |
 
 *★: hội nghị hoặc tạp chí thuộc danh sách Databases & Information Systems của Google Scholar Metrics [8].*
 
-**Nhận xét và hướng tiếp cận của nhóm.** Các công trình cho thấy Naive Bayes là phương pháp nền tảng và phổ biến nhất trong lọc thư rác. Phương pháp này đơn giản, huấn luyện nhanh, phù hợp với dữ liệu văn bản nhiều chiều và thưa. Ngoài ra, bộ dữ liệu Enron-Spam được xây dựng chính để đánh giá Naive Bayes. Vì vậy nhóm chọn **Multinomial Naive Bayes** làm mô hình chính. Cây quyết định (J48) được dùng làm mô hình đối chứng, vì cây cho ra luật dễ giải thích, nhưng thường kém hơn trên dữ liệu văn bản thưa. Giả thuyết ở mục 4 kiểm tra nhận định này bằng thực nghiệm.
+**Nhận xét và hướng tiếp cận của nhóm.** Từ tổng quan tài liệu, nhóm chọn **Multinomial Naive Bayes** làm mô hình trục chính (cơ sở) vì gắn liền với lịch sử bộ Enron-Spam và rất nhanh trên văn bản thưa; đồng thời mở rộng đối sánh với **5 mô hình đại diện cho 5 họ thuật toán phân lớp khác nhau** gồm: **Cây quyết định đơn** (*J48 / CART*), **Hồi quy Logistic** (*Logistic Regression*), **Máy vector hỗ trợ tuyến tính** (*SMO / Linear SVM*), **Rừng ngẫu nhiên** (*Random Forest*) và **k láng giềng gần nhất** (*IBk / k-NN*). Cả 6 mô hình đều được thực nghiệm trên Weka 3.8.7 và được nhóm **tự cài đặt lại từ đầu bằng Python (NumPy)** để kiểm chứng và xây dựng ứng dụng.
 
 ## 4. Giả thuyết nghiên cứu
 
-Từ tổng quan tài liệu, nhóm đặt câu hỏi nghiên cứu: *với dữ liệu email tiếng Anh, Multinomial Naive Bayes có phát hiện thư rác tốt hơn cây quyết định hay không?* Câu hỏi này được chuyển thành cặp giả thuyết có thể kiểm định:
+Với mỗi mô hình đối chứng $M \in \{\text{J48}, \text{Logistic}, \text{SMO}, \text{RandomForest}, \text{IBk}\}$ đặt cạnh mô hình cơ sở Multinomial Naive Bayes trên tập dữ liệu Enron, nhóm phát biểu cặp giả thuyết kiểm định:
 
-- **H0** (giả thuyết không): trên dữ liệu Enron, F-Measure của lớp spam do Multinomial Naive Bayes và cây quyết định J48 đạt được **không khác nhau**.
-- **H1** (giả thuyết đối): F-Measure của lớp spam do Multinomial Naive Bayes và cây quyết định J48 đạt được **khác nhau**. Dựa trên tổng quan tài liệu, nhóm kỳ vọng nếu có khác biệt thì Naive Bayes sẽ cao hơn.
+- **H0** (giả thuyết không): F-Measure của lớp spam giữa Multinomial Naive Bayes và mô hình $M$ **không khác nhau**.
+- **H1** (giả thuyết đối): F-Measure của lớp spam giữa Multinomial Naive Bayes và mô hình $M$ **khác nhau có ý nghĩa thống kê** (kiểm định hai phía ở mức ý nghĩa $\alpha = 0{,}05$).
 
-Thiết kế kiểm định: dùng Weka Experimenter chạy kiểm chứng chéo 10 lần × 10 fold trên tập huấn luyện, so sánh hai mô hình bằng kiểm định t ghép cặp có hiệu chỉnh (*Paired T-Tester, corrected*), **hai phía**, với mức ý nghĩa α = 0,05. Ngoài F-Measure, nhóm theo dõi thêm độ chính xác (Percent correct) và diện tích dưới đường cong ROC (AUC). Kết quả được trình bày ở mục III.4.
+Thiết kế kiểm định sử dụng **Weka Experimenter** chạy kiểm chứng chéo 10 lần × 10 fold (100 lần đánh giá cho mỗi mô hình, tổng cộng 600 lượt huấn luyện – kiểm thử trên `train.arff`), phân tích bằng *Paired T-Tester (corrected)* có hiệu chỉnh phương sai của Nadeau & Bengio.
 
 ## 5. Quy trình thực hiện
 
-Theo bài giảng của môn học [1], quy trình khai phá dữ liệu gồm 6 bước:
+![Hình 1: Sơ đồ quy trình Khai phá dữ liệu 6 bước của đề tài](figures/kdd-process.png)
 
-- Bước 1: Tạo tập tin dữ liệu đầu vào
-- Bước 2: Tiền xử lý, làm sạch tập dữ liệu
-- Bước 3: Chọn tác vụ khai phá dữ liệu (phân lớp)
-- Bước 4: Khai phá dữ liệu: tìm kiếm tri thức
-- Bước 5: Đánh giá mẫu tìm được
-- Bước 6: Biểu diễn tri thức
+Theo bài giảng môn Khai phá dữ liệu [1], toàn bộ quá trình từ dữ liệu gốc đến tri thức và ứng dụng gồm 6 bước:
 
-Ở bài này, nhóm em tóm tắt các bước thành những mục sau:
+- Bước 1: Thu thập và tạo tập tin dữ liệu đầu vào chuẩn hóa (`ARFF` / `CSV`).
+- Bước 2: Tiền xử lý, làm sạch dữ liệu (loại thuộc tính dư thừa, khử trùng lặp, kiểm tra thiếu và mâu thuẫn nhãn).
+- Bước 3: Biến đổi dữ liệu và lựa chọn thuộc tính đặc trưng (vector hóa túi từ, chọn lọc theo Information Gain / Chi-square).
+- Bước 4: Khai phá dữ liệu – huấn luyện 6 mô hình phân lớp thuộc các họ xác suất, cây, tuyến tính, tổ hợp và láng giềng.
+- Bước 5: Đánh giá, so sánh mô hình (3 chế độ kiểm thử, kiểm định giả thuyết `10×10 CV`, kiểm thử chéo miền SpamAssassin).
+- Bước 6: Biểu diễn tri thức và phát triển ứng dụng dự đoán – giải thích tường minh trên nền tảng Web.
 
-i. Thu thập dữ liệu và chuyển sang định dạng ARFF của Weka
-ii. Tiền xử lý dữ liệu (làm sạch, loại trùng lặp)
-iii. Biến đổi dữ liệu (vector hóa văn bản, lựa chọn thuộc tính)
-iv. Phân tách dữ liệu huấn luyện/kiểm thử (70/30)
-v. Xây dựng và đánh giá mô hình phân lớp trên công cụ Weka [11], kiểm định giả thuyết
-vi. Tự cài đặt thuật toán bằng Python, đối chiếu với Weka và xây dựng chương trình dự đoán
+## 6. Bộ dữ liệu thu thập và phân tích dữ liệu thô
 
-## 6. Phân tích dữ liệu thô
+Để phục vụ cả việc huấn luyện – đánh giá nội miền lẫn kiểm chứng khả năng tổng quát hóa xuyên miền, nhóm thu thập và lưu trữ trong kho mã nguồn **hai bộ dữ liệu email tiếng Anh thực tế** từ kho mở học thuật:
 
-- Nguồn dữ liệu thô: bộ **Enron-Spam** [4], bản phân phối "Spam Mails Dataset" trên Kaggle [9], tệp `spam_ham_dataset.csv`.
-- Hiểu dữ liệu: mỗi bản ghi là một email tiếng Anh (bắt đầu bằng dòng "Subject:") cùng nhãn ham/spam.
-- Dữ liệu gồm **5171 bản ghi** với 4 cột, trong đó **3672 thư ham (71,0%)** và **1499 thư spam (29,0%)**. Dữ liệu lệch lớp ở mức vừa phải.
-- Để Weka đọc được văn bản nhiều dòng, nhóm viết một chương trình nhỏ chuyển tệp CSV sang định dạng ARFF (`enron_raw.arff`). Nội dung email được khai báo kiểu `STRING`, nhãn được khai báo kiểu `{ham, spam}`.
+1. **Bộ dữ liệu chính – Enron-Spam** [4], [9]: Tập hợp thư công việc thực tế từ hộp thư nhân viên tập đoàn năng lượng Enron ghép với nguồn thư rác công khai do nhóm nghiên cứu Metsis et al. công bố. Bản thu thập gốc gồm **5.171 bản ghi**, trong đó có **3.672 thư ham (71,0%)** và **1.499 thư spam (29,0%)**.
+2. **Bộ dữ liệu đối chứng ngoài nguồn – SpamAssassin Public Corpus** [10]: Do dự án Apache SpamAssassin thu thập từ nhiều diễn đàn và hộp thư cá nhân độc lập hoàn toàn với Enron. Tệp gốc gồm **6.046 dòng**; sau khi chạy quy trình chuẩn hóa Unicode NFKC, loại bỏ 5 dòng rỗng, 241 bản trùng lặp và 533 dòng mâu thuẫn nhãn, tập kiểm thử ngoài nguồn còn lại **5.267 email sạch** (**3.912 ham** và **1.355 spam**). Bộ dữ liệu này được giữ kín hoàn toàn khỏi quá trình học từ vựng và huấn luyện.
 
-![Hình 1: Dữ liệu thô](../weka/figures/hinh-01.png)
+Bảng 2: Tổng hợp quy mô hai bộ dữ liệu thu thập trong đề tài
 
-➢ Hiểu các thuộc tính:
+| Bộ dữ liệu | Vai trò trong nghiên cứu | Bản ghi gốc | Bản ghi sạch sau xử lý | Số thư Ham (%) | Số thư Spam (%) | Độ dài TB (từ / email) |
+|---|---|---|---|---|---|---|
+| **Enron-Spam** [4], [9] | Huấn luyện (70%) & Kiểm thử (30%) | 5.171 | **4.993** | 3.531 (70,7%) | 1.462 (29,3%) | 168,0 từ (1.069 ký tự) |
+| **SpamAssassin** [10] | Kiểm thử độc lập khác nguồn | 6.046 | **5.267** | 3.912 (74,3%) | 1.355 (25,7%) | 254,6 từ (1.642 ký tự) |
 
-| STT | Thuộc tính | Kiểu | Ý nghĩa thuộc tính |
-|---|-----|----|-----------|
-| 1 | row_index | Numeric | Số thứ tự của bản ghi trong tệp gốc |
-| 2 | label_num | Numeric | Nhãn dạng số (0 = ham, 1 = spam) |
-| 3 | text | String | Nội dung email (tiêu đề và thân thư) |
-| 4 | class | Nominal | Phân loại email: ham, spam |
+Do nội dung email chứa nhiều ký tự xuống dòng, dấu nháy đơn, nháy kép và ký hiệu đặc biệt dễ làm lỗi bộ đọc CSV trực tiếp của Weka, nhóm xây dựng module `weka_io.py` (lệnh `export-arff`) chuyển đổi tự động tệp CSV gốc sang định dạng chuẩn `enron_raw.arff` với thuộc tính văn bản kiểu `STRING` và thuộc tính đích `class {ham, spam}`.
 
-Các lớp phân loại:
+![Hình 2: Tập dữ liệu thô Enron-Spam (5.171 bản ghi, 4 thuộc tính) khi đọc vào Weka](../weka/figures/hinh-01.png)
 
-- ham: thư hợp lệ
-- spam: thư rác
+Bảng 3: Ý nghĩa các thuộc tính trong tệp dữ liệu thô `enron_raw.arff`
 
+| STT | Tên thuộc tính | Kiểu dữ liệu | Ý nghĩa và vai trò |
+|---|---|---|---|
+| 1 | `row_index` | Numeric | Số thứ tự dòng trong tệp CSV gốc (thuộc tính định danh dư thừa, cần loại bỏ) |
+| 2 | `label_num` | Numeric | Nhãn mã hóa số (`0` = ham, `1` = spam), trùng hoàn toàn với `class` (cần loại bỏ để chống lộ nhãn) |
+| 3 | `text` | String | Toàn bộ nội dung văn bản của bức thư (gồm dòng tiêu đề `Subject:` và nội dung thân thư) |
+| 4 | `class` | Nominal | Thuộc tính mục tiêu cần phân lớp, nhận một trong hai giá trị `{ham, spam}` |

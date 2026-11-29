@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from typing import Any, Sequence
 
+import numpy as np
+
 from .data import sha256, write_json
 from .features import BinaryTextFeatures
 from .models.naive_bayes import MultinomialNaiveBayes
@@ -56,12 +58,14 @@ class NBTextPredictor:
             tokens = set(preprocess(text).split())
             matched = len(tokens & vocabulary)
             label = int(spam > 0.5)
+            n_present = max(1, int(np.count_nonzero(row)))
+            all_contribs = self.model.explain(row, self.feature_names, n=n_present, label=label)
             results.append({
                 "label": label, "class_name": "spam" if label else "ham",
                 "score_kind": "probability_uncalibrated", "score_value": float(spam),
                 "matched_features": matched, "unique_tokens": len(tokens),
-                "top_words": [{"word": w, "contribution": c}
-                              for w, c in self.model.explain(row, self.feature_names, label=label)],
+                "top_words": [{"word": w, "contribution": c} for w, c in all_contribs[:5]],
+                "word_contributions": {w: c for w, c in all_contribs},
                 "warning": "No vocabulary word matches; prediction falls back to class priors" if not matched else None,
             })
         return results

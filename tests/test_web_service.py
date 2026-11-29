@@ -6,7 +6,8 @@ import pytest
 
 pytest.importorskip("bs4")
 from spam_detector.inference import TextPredictor
-from spam_detector.web_service import PredictionService, load_web_config, registry_fingerprint
+from spam_detector.model_releases import ModelTextPredictor
+from spam_detector.web_service import MODEL_IDS, PredictionService, load_web_config, registry_fingerprint
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -16,17 +17,27 @@ def config():
     return load_web_config(ROOT / "configs/web.yaml", ROOT)
 
 
-def test_service_matches_existing_text_predictor(config):
+def test_service_matches_existing_predictors_across_six_models(config):
     service = PredictionService(config)
-    subject, body = "Budget", "Please review the attached Enron report."
-    expected = TextPredictor(ROOT / "artifacts/tree-weka7030-v1").predict_texts([f"Subject: {subject}\n{body}"])[0]
-    result = service.predict(subject, body, model_id="tree")
-    assert result["results"][0]["label"] == expected["label"]
-    assert result["results"][0]["score_value"] == expected["spam_fraction"]
-    assert result["results"][0]["path"] == expected["path"]
-    assert "body" not in result and "subject" not in result
-    assert service.ready_ids == ["tree", "nb"]
+    assert service.ready_ids == list(MODEL_IDS)
     assert not service.ensemble_available()
+
+    subject, body = "Budget", "Please review the attached Enron report."
+    combined = f"Subject: {subject}\n{body}"
+    expected_tree = TextPredictor(ROOT / "artifacts/tree-weka7030-v1").predict_texts([combined])[0]
+    result = service.predict(subject, body, model_id="tree")
+    assert result["results"][0]["label"] == expected_tree["label"]
+    assert result["results"][0]["score_value"] == expected_tree["spam_fraction"]
+    assert result["results"][0]["path"] == expected_tree["path"]
+    assert "body" not in result and "subject" not in result
+
+    for adapter in ("lr", "svm", "rf", "knn"):
+        expected = ModelTextPredictor(ROOT / f"artifacts/{adapter}-weka7030-v1", expected_adapter=adapter).predict_texts([combined])[0]
+        row = service.predict(subject, body, model_id=adapter)["results"][0]
+        assert row["label"] == expected["label"]
+        assert row["score_kind"] == expected["score_kind"]
+        assert row["score_value"] == pytest.approx(expected["score_value"])
+        assert isinstance(row["word_contributions"], dict) and row["word_contributions"]
 
 
 @pytest.mark.parametrize("body", ["", " \n\t", None, 1])
@@ -45,8 +56,9 @@ def test_combined_length_and_subject_rules(config):
 
 
 def test_model_missing_load_error_and_ensemble_gate(config):
-    config["models"]["tree"]["release"] = str(ROOT / "missing-release")
-    config["models"]["nb"]["release"] = str(ROOT / "missing-release")
+    for key in MODEL_IDS:
+        config["models"][key]["release"] = str(ROOT / "missing-release")
+    config["models"]["lr"]["release"] = None
     service = PredictionService(config)
     assert service.statuses["tree"]["status"] == "load_error"
     assert service.statuses["nb"]["status"] == "load_error"
@@ -56,9 +68,9 @@ def test_model_missing_load_error_and_ensemble_gate(config):
             service.predict("", "hello email", mode)
 
 
-def test_compare_only_returns_real_models_and_oov_warning(config):
+def test_compare_returns_all_six_ready_models_and_oov_warning(config):
     result = PredictionService(config).predict("", "zzzzzzqqqqqq", mode="compare")
-    assert [row["model_id"] for row in result["results"]] == ["tree", "nb"]
+    assert [row["model_id"] for row in result["results"]] == list(MODEL_IDS)
     assert all(row["warning"] and row["matched_features"] == 0 for row in result["results"])
 
 
@@ -81,16 +93,17 @@ def test_ensemble_tie_missing_release_and_partial_failure(config):
     class Fake:
         def __init__(self, adapter): self.adapter = adapter
         def predict_texts(self, texts):
-            return [{"label": int(self.adapter in ("tree", "nb")), "spam_fraction": 0.75,
+            return [{"label": int(self.adapter in ("tree", "nb", "rf")), "spam_fraction": 0.75,
                      "score_kind": "margin" if self.adapter == "svm" else "probability_uncalibrated",
                      "score_value": -1.0 if self.adapter == "svm" else 0.75}]
     service = PredictionService(config, loader=lambda spec: Fake(spec["adapter"]))
+    w = 1.0 / len(service.ready_ids)
     config["ensemble"] = {"weight_source": "validation_f1",
-                          "weights": {key: 0.25 for key in service.ready_ids},
+                          "weights": {key: w for key in service.ready_ids},
                           "release_fingerprints": {key: status["fingerprint"] for key, status in service.statuses.items()}}
     assert service.ensemble_available()
     result = service.predict("", "example", "ensemble")
-    assert result["ensemble"]["score_value"] == 0.5
+    assert result["ensemble"]["score_value"] == pytest.approx(0.5)
     assert result["ensemble"]["label"] == 1
     original = service.predictors["nb"]
     service.predictors["nb"] = None
@@ -105,9 +118,9 @@ def test_ensemble_tie_missing_release_and_partial_failure(config):
 def test_cache_fingerprint_changes_for_changed_artifact_bytes(config, tmp_path):
     root = tmp_path / "release"
     root.mkdir()
-    config["models"]["tree"]["release"] = str(root)
+    config["models"]["lr"]["release"] = str(root)
     before = registry_fingerprint(config)
-    (root / "tree.json").write_text("changed")
+    (root / "model.json").write_text("changed")
     assert registry_fingerprint(config) != before
 
 

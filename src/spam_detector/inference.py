@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 from typing import Sequence
 
-import numpy as np
-
 from .artifacts import load_tree_bundle
 from .data import sha256
 from .features import BinaryTextFeatures
@@ -37,13 +35,24 @@ class TextPredictor:
         for text, row, label, prob in zip(texts, X, labels, probabilities):
             tokens = set(preprocess(text).split())
             matched = sorted(tokens & vocabulary)
-            # Follow exactly the fitted tree for a compact explanation.
+            word_contribs: dict[str, float] = {w: 0.0 for w in matched}
+            # Follow the fitted tree and capture exact spam-rate shift at each split node.
             index, conditions = 0, []
             while self.bundle.model.nodes_[index].feature is not None:
                 node = self.bundle.model.nodes_[index]
                 present = bool(row[node.feature])
-                conditions.append({"word": self.bundle.feature_names[node.feature], "present": present})
-                index = node.right if present else node.left
+                word_name = self.bundle.feature_names[node.feature]
+                next_index = node.right if present else node.left
+                child = self.bundle.model.nodes_[next_index]
+                delta = (child.spam_count / child.n_samples) - (node.spam_count / node.n_samples)
+                conditions.append({
+                    "word": word_name,
+                    "present": present,
+                    "delta": float(delta),
+                })
+                if present:
+                    word_contribs[word_name] = float(delta)
+                index = next_index
             leaf = self.bundle.model.nodes_[index]
             results.append({
                 "label": int(label), "class_name": "spam" if label else "ham",
@@ -52,6 +61,7 @@ class TextPredictor:
                 "selected_feature_coverage": len(matched) / len(tokens) if tokens else 0.0,
                 "warning": "No selected vocabulary matches; prediction uses learned absence branches" if not matched else None,
                 "path": conditions, "leaf_training_samples": leaf.n_samples,
+                "word_contributions": word_contribs,
             })
         return results
 

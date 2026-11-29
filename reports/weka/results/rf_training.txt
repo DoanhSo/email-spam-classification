@@ -1,0 +1,29 @@
+
+Time taken to test model on training data: 1.85 seconds
+
+=== Error on training data ===
+
+Correctly Classified Instances        3485               99.7139 %
+Incorrectly Classified Instances        10                0.2861 %
+Kappa statistic                          0.9931
+Mean absolute error                      0.0327
+Root mean squared error                  0.0751
+Relative absolute error                  7.855  %
+Root relative squared error             16.4542 %
+Total Number of Instances             3495     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.997    0.003    0.999      0.997    0.998      0.993    1.000     1.000     ham
+                 0.997    0.003    0.993      0.997    0.995      0.993    1.000     0.999     spam
+Weighted Avg.    0.997    0.003    0.997      0.997    0.997      0.993    1.000     1.000     
+
+
+=== Confusion Matrix ===
+
+    a    b   <-- classified as
+ 2455    7 |    a = ham
+    3 1030 |    b = spam
+

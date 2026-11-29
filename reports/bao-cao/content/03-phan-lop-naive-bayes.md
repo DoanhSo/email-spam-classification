@@ -2,250 +2,194 @@
 
 ## 1. Bài toán phân lớp
 
-- Phân lớp dữ liệu là kĩ thuật dựa trên tập huấn luyện đã biết nhãn lớp để xây dựng mô hình, sau đó dùng mô hình đó gán nhãn cho dữ liệu mới.
-- Phân lớp là một hình thức học có giám sát: dữ liệu mới được phân lớp dựa trên tập huấn luyện.
-- Quá trình phân lớp dữ liệu gồm hai bước:
-  - Xây dựng mô hình: học từ tập huấn luyện (70% dữ liệu).
-  - Sử dụng mô hình: đánh giá trên tập kiểm thử (30% dữ liệu), sau đó phân lớp email mới.
+- Phân lớp dữ liệu (*Classification*) là tác vụ học có giám sát dựa trên tập dữ liệu huấn luyện đã gán nhãn trước để xây dựng mô hình toán học, sau đó sử dụng mô hình nhằm dự đoán nhãn lớp cho các đối tượng dữ liệu mới chưa biết nhãn.
+- Quy trình phân lớp tiêu chuẩn gồm hai giai đoạn tách biệt:
+  - **Giai đoạn xây dựng mô hình (Huấn luyện)**: Thuật toán học quy luật phân tách từ 3.495 email của tập huấn luyện (70%).
+  - **Giai đoạn sử dụng và đánh giá mô hình**: Kiểm định mô hình trên 1.498 email của tập kiểm thử độc lập (30%), kiểm chứng chéo 10 fold, kiểm thử ngoài nguồn (SpamAssassin) và tích hợp vào ứng dụng thực tế.
 
-## 2. Thuật toán Multinomial Naive Bayes
+## 2. Thuật toán Multinomial Naive Bayes (Mô hình cơ sở)
 
 ### 2.1. Lý thuyết
 
-- Naive Bayes là bộ phân lớp xác suất dựa trên định lý Bayes, với giả định "ngây thơ" rằng các thuộc tính (ở đây là các từ) độc lập có điều kiện với nhau khi đã biết lớp. Giả định này hiếm khi đúng hoàn toàn với văn bản, nhưng trên thực tế Naive Bayes vẫn phân lớp văn bản rất hiệu quả [2], [3], [4].
-- Định lý Bayes, với email $d$ và lớp $c \in \{ham, spam\}$:
+- Naive Bayes là bộ phân lớp xác suất dựa trên định lý Bayes kết hợp giả định độc lập có điều kiện giữa các từ khi đã biết nhãn lớp $c \in \{ham, spam\}$ [2], [3], [4]:
 
 $$P(c \mid d) = \frac{P(c)\,P(d \mid c)}{P(d)}$$
 
-- Mô hình **Multinomial** biểu diễn email bằng số lần xuất hiện $f_w$ của mỗi từ $w$ trong từ vựng $V$. Bỏ mẫu số $P(d)$ (giống nhau với mọi lớp), lớp được chọn là:
+- Trong biến thể **Multinomial**, mỗi email $d$ được biểu diễn qua tần suất xuất hiện $f_w$ của từng từ $w \in V$. Loại bỏ mẫu số hằng $P(d)$ và chuyển sang không gian logarit để chống tràn số dưới (*underflow*), quy tắc quyết định tối ưu là:
 
-$$\hat{c} = \arg\max_{c} \Big[ \log P(c) + \sum_{w \in V} f_w \log P(w \mid c) \Big]$$
+$$\hat{c} = \arg\max_{c \in \{ham, spam\}} \Big[ \log P(c) + \sum_{w \in V} f_w \log P(w \mid c) \Big]$$
 
-- Xác suất tiên nghiệm của lớp (có làm trơn Laplace), với $N_c$ là số email thuộc lớp $c$ và $N$ là tổng số email:
+- Xác suất tiên nghiệm của lớp và xác suất sinh từ có làm trơn Laplace ($\alpha = 1$) khớp công thức của Weka:
 
-$$P(c) = \frac{N_c + 1}{N + 2}$$
+$$P(c) = \frac{N_c + 1}{N + 2}, \qquad P(w \mid c) = \frac{n_{wc} + \alpha}{\sum_{w' \in V} n_{w'c} + \alpha\,|V|}$$
 
-- Xác suất của từ trong lớp, làm trơn Laplace ($\alpha = 1$) để tránh xác suất bằng 0 khi một từ chưa từng xuất hiện trong lớp, với $n_{wc}$ là tổng số lần từ $w$ xuất hiện trong các email thuộc lớp $c$:
-
-$$P(w \mid c) = \frac{n_{wc} + \alpha}{\sum_{w' \in V} n_{w'c} + \alpha\,|V|}$$
-
-- Tính toán trong không gian logarit giúp tránh tràn số dưới (underflow) khi nhân rất nhiều xác suất nhỏ. Xác suất hậu nghiệm được chuẩn hóa lại bằng kỹ thuật log-sum-exp.
-- Ưu điểm: đơn giản, huấn luyện rất nhanh (chỉ cần đếm), phù hợp dữ liệu văn bản nhiều chiều và thưa, cho ra xác suất và các từ đóng góp nhiều nhất nên dễ giải thích.
-- Hạn chế: giả định độc lập giữa các từ không đúng thực tế; xác suất ước lượng thường bị đẩy về gần 0 hoặc 1 (chưa hiệu chuẩn); kết quả nhạy với cách chọn từ vựng.
+trong đó $N_c$ là số email thuộc lớp $c$, $N$ là tổng số email huấn luyện và $n_{wc}$ là tổng số lần từ $w$ xuất hiện trong lớp $c$. Xác suất hậu nghiệm được chuẩn hóa bằng kỹ thuật ổn định số học *log-sum-exp*.
 
 ### 2.2. Quy trình thực hiện
 
-Bước 1: Biểu diễn mỗi email thành vector đếm từ (StringToWordVector) và chọn ra các từ có Information Gain cao nhất (chỉ học trên tập huấn luyện).
+- **Bước 1**: Ánh xạ văn bản sang vector tần suất từ và chọn 500 từ có Information Gain cao nhất ngay bên trong bộ lọc của `FilteredClassifier` (chỉ học từ tập huấn luyện).
+- **Bước 2**: Tính xác suất tiên nghiệm $\log P(ham)$ và $\log P(spam)$.
+- **Bước 3**: Thống kê tổng số lần xuất hiện của mỗi từ theo từng lớp và ước lượng bảng tham số $\log P(w \mid c)$ có làm trơn Laplace.
+- **Bước 4**: Với email cần phân loại, tính tổng điểm tuyến tính theo logarit cho mỗi lớp và chuẩn hóa thành xác suất dự đoán.
+- **Bước 5**: Gán email vào lớp có xác suất hậu nghiệm lớn hơn (trường hợp hòa 0,5 ưu tiên lớp an toàn `ham`).
+- **Bước 6**: Đánh giá trên đủ ba phương pháp kiểm thử: *Use training set*, *Cross-validation (10 folds)* và *Supplied test set*.
 
-Bước 2: Đếm số email của mỗi lớp, tính xác suất tiên nghiệm $P(c)$.
+### 2.3. Kết quả thu được trên Weka
 
-Bước 3: Đếm tổng số lần xuất hiện của từng từ trong mỗi lớp, tính $P(w \mid c)$ có làm trơn Laplace.
+➢ Thiết lập trên Weka Explorer: **Classify → Choose → meta → FilteredClassifier**, với `filter = MultiFilter` (`StringToWordVector` → `AttributeSelection InfoGain 500`) và `classifier = bayes.NaiveBayesMultinomial`.
 
-Bước 4: Với email mới, tính điểm $\log P(c) + \sum f_w \log P(w \mid c)$ cho từng lớp.
+![Hình 17: Cấu hình FilteredClassifier với NaiveBayesMultinomial trên Weka](../weka/figures/hinh-15.png)
 
-Bước 5: Chuẩn hóa điểm thành xác suất hậu nghiệm, gán email vào lớp có xác suất lớn nhất.
+![Hình 18: Kết quả Naive Bayes khi đánh giá bằng Use training set](../weka/figures/hinh-16.png)
 
-Bước 6: Đánh giá mô hình bằng ba phương pháp kiểm thử: Use training set, Cross-validation 10 fold và Supplied test set.
+![Hình 19: Kết quả Naive Bayes khi đánh giá bằng Cross-validation 10 fold](../weka/figures/hinh-17.png)
 
-### 2.3. Kết quả thu được
+![Hình 20: Kết quả Naive Bayes khi đánh giá bằng Supplied test set (1.498 email)](../weka/figures/hinh-18.png)
 
-➢ Cấu hình trên Weka: tab **Classify → Choose → meta → FilteredClassifier**, trong đó:
+Bảng 7: Tổng hợp kết quả Multinomial Naive Bayes theo ba phương pháp kiểm thử trên Weka
 
-- `filter` = **MultiFilter** gồm hai bộ lọc theo thứ tự: StringToWordVector (tham số như Hình 7) rồi AttributeSelection (InfoGain, Ranker, 500 thuộc tính, như Hình 10);
-- `classifier` = **bayes → NaiveBayesMultinomial**.
-
-![Hình 15: Cấu hình FilteredClassifier với NaiveBayesMultinomial](../weka/figures/hinh-15.png)
-
-➢ Test options với **Use training set** (đánh giá trên chính 3495 email huấn luyện):
-
-![Hình 16: Kết quả Naive Bayes khi sử dụng Use training set](../weka/figures/hinh-16.png)
-
-➢ Test options với **Cross-validation** (10 fold trên tập huấn luyện):
-
-![Hình 17: Kết quả Naive Bayes khi sử dụng Cross-validation](../weka/figures/hinh-17.png)
-
-➢ Test options với **Supplied test set** (tập kiểm thử 1498 email chưa từng dùng để huấn luyện):
-
-![Hình 18: Kết quả Naive Bayes khi sử dụng Supplied test set](../weka/figures/hinh-18.png)
-
-Bảng 2: Tổng hợp kết quả Naive Bayes theo ba cách kiểm thử
-
-| Thống kê | Use training set | Cross-validation (10) | Supplied test set |
+| Thống kê đánh giá | Use training set | Cross-validation (10) | Supplied test set |
 |---|---|---|---|
-| Số mẫu | 3495 | 3495 | 1498 |
-| Correctly Classified | 3310 (94,71%) | 3294 (94,25%) | 1394 (93,06%) |
-| Incorrectly Classified | 185 (5,29%) | 201 (5,75%) | 104 (6,94%) |
+| Tổng số mẫu đánh giá | 3.495 | 3.495 | 1.498 |
+| Correctly Classified Instances | 3.310 (94,71%) | 3.294 (94,25%) | **1.394 (93,06%)** |
+| Incorrectly Classified Instances | 185 (5,29%) | 201 (5,75%) | 104 (6,94%) |
 | Kappa statistic | 0,8745 | 0,8636 | 0,8320 |
-| Mean absolute error | 0,0537 | 0,0578 | 0,0674 |
-| Root mean squared error | 0,2087 | 0,2176 | 0,2326 |
-| Relative absolute error | 12,90% | 13,88% | 16,32% |
-| Root relative squared error | 45,73% | 47,69% | 51,44% |
-| Precision (spam) | 0,893 | 0,886 | 0,865 |
-| Recall (spam) | 0,933 | 0,924 | 0,897 |
-| F-Measure (spam) | 0,912 | 0,905 | 0,881 |
-| MCC | 0,875 | 0,864 | 0,832 |
-| ROC Area | 0,979 | 0,977 | 0,974 |
-| Ma trận nhầm lẫn [TN FP; FN TP] | [2346 116; 69 964] | [2339 123; 78 955] | [1009 60; 44 385] |
+| Mean absolute error (MAE) | 0,0537 | 0,0578 | 0,0674 |
+| Root mean squared error (RMSE) | 0,2087 | 0,2176 | 0,2326 |
+| Relative absolute error (RAE) | 12,90% | 13,88% | 16,32% |
+| Root relative squared error (RRSE) | 45,73% | 47,69% | 51,44% |
+| Precision / Recall / F-Measure (spam) | 0,893 / 0,933 / 0,912 | 0,886 / 0,924 / 0,905 | **0,865 / 0,897 / 0,881** |
+| MCC / ROC Area / PRC Area (spam) | 0,875 / 0,979 / 0,912 | 0,864 / 0,977 / 0,904 | 0,832 / 0,974 / 0,895 |
+| Ma trận nhầm lẫn `[TN FP; FN TP]` | `[2346 116; 69 964]` | `[2339 123; 78 955]` | `[1009 60; 44 385]` |
 
-➢ Nhận xét:
+➢ Giải thích ý nghĩa các thống kê và độ đo đánh giá:
 
-- Kết quả giảm dần từ Use training set → Cross-validation → Supplied test set, đúng như kỳ vọng: đánh giá trên chính dữ liệu huấn luyện luôn lạc quan nhất, còn tập kiểm thử chưa từng thấy phản ánh sát nhất hiệu quả thực tế. Mức chênh lệch nhỏ (94,71% so với 93,06%) cho thấy mô hình ít bị quá khớp.
-- Trên tập kiểm thử, mô hình phân loại đúng **93,06%** email. Trong 429 thư spam, mô hình phát hiện được 385 thư (Recall 0,897); trong 1069 thư hợp lệ, có 60 thư bị chặn nhầm (FP Rate 0,056).
+- **Correctly / Incorrectly Classified Instances**: Số lượng và tỷ lệ phần trăm mẫu được mô hình phân lớp đúng / sai.
+- **Kappa statistic**: Hệ số đo mức độ đồng thuận giữa dự đoán và thực tế sau khi đã loại bỏ xác suất đoán trúng ngẫu nhiên theo phân bố lớp.
+- **Mean absolute error (MAE)** & **Root mean squared error (RMSE)**: Trung bình độ lệch tuyệt đối và căn bậc hai trung bình bình phương độ lệch giữa xác suất dự đoán và nhãn thực tế (0/1).
+- **Relative absolute error (RAE)** & **Root relative squared error (RRSE)**: Tỷ lệ sai số của mô hình so với bộ dự đoán cơ sở luôn dự đoán theo tần suất lớp trung bình.
+- **TP Rate (Recall)** và **FP Rate**: Tỷ lệ phát hiện đúng thư rác ($TP/(TP+FN)$) và tỷ lệ chặn nhầm thư hợp lệ ($FP/(FP+TN)$).
+- **Precision** và **F-Measure**: Độ chuẩn xác khi gắn nhãn spam ($TP/(TP+FP)$) và trung bình điều hòa $F = \frac{2 \cdot Precision \cdot Recall}{Precision + Recall}$.
+- **MCC**, **ROC Area**, **PRC Area**: Hệ số tương quan Matthews ($[-1, 1]$), diện tích dưới đường cong ROC và diện tích dưới đường cong Precision–Recall.
 
-➢ Giải thích các thống kê:
+## 3. Thực nghiệm đối sánh thêm 5 mô hình phân lớp trên Weka
 
-- **Correctly Classified Instances**: số lượng mẫu được mô hình phân loại chính xác.
-- **Incorrectly Classified Instances**: số lượng mẫu bị mô hình phân loại sai.
-- **Kappa statistic** (thống kê Kappa): chỉ số đo mức độ đồng thuận giữa nhãn dự đoán và nhãn thực tế, đã hiệu chỉnh để loại trừ sự trùng hợp ngẫu nhiên.
-- **Mean absolute error** (sai số tuyệt đối trung bình): trung bình độ lệch tuyệt đối giữa xác suất dự đoán của mô hình và giá trị thực tế của mỗi mẫu.
-- **Root mean squared error** (căn bậc hai sai số bình phương trung bình): căn bậc hai của trung bình bình phương độ lệch giữa xác suất dự đoán và giá trị thực tế.
-- **Relative absolute error** (sai số tuyệt đối tương đối): sai số tuyệt đối của mô hình so với sai số của bộ dự đoán đơn giản luôn dự đoán theo tỉ lệ lớp, tính theo phần trăm.
-- **Root relative squared error** (căn bậc hai sai số bình phương tương đối): tương tự như trên nhưng tính trên sai số bình phương.
-- **Total Number of Instances**: tổng số mẫu được đánh giá.
+Giữ cố định hoàn toàn bộ lọc `MultiFilter` bên trong `FilteredClassifier`, nhóm mở rộng thực nghiệm trên **5 mô hình đại diện cho 5 họ thuật toán khác nhau** để so sánh công bằng với Naive Bayes.
 
-➢ Giải thích các độ đo (tính cho từng lớp, lớp dương tính là spam):
+### 3.1. Cây quyết định J48 (C4.5)
 
-- **TP Rate**: tỉ lệ mẫu dương tính được phân loại đúng trên tổng số mẫu dương tính (bằng Recall).
-- **FP Rate**: tỉ lệ mẫu âm tính bị phân loại nhầm thành dương tính trên tổng số mẫu âm tính. Với bài toán spam, FP Rate của lớp spam cho biết tỉ lệ thư hợp lệ bị chặn nhầm, là lỗi người dùng khó chấp nhận nhất.
-- **Precision**: trong các mẫu được dự đoán là dương tính, tỉ lệ mẫu thực sự dương tính.
+- J48 xây dựng cây quyết định từ trên xuống theo tiêu chuẩn tỉ lệ độ lợi thông tin (*Gain Ratio*) nhằm khắc phục thiên lệch của Information Gain, kết hợp cắt tỉa hậu kiểm (`confidenceFactor = 0.25`, `minNumObj = 2`):
 
-$$Precision = \frac{TP}{TP + FP}$$
+$$GainRatio(A) = \frac{Entropy(D) - \sum_{j=1}^{v}\frac{|D_j|}{|D|}Entropy(D_j)}{-\sum_{j=1}^{v}\frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}}$$
 
-- **Recall**: trong các mẫu thực sự dương tính, tỉ lệ mẫu được dự đoán đúng.
+![Hình 21: Kết quả J48 khi đánh giá bằng Use training set](../weka/figures/hinh-19.png)
 
-$$Recall = \frac{TP}{TP + FN}$$
+![Hình 22: Kết quả J48 khi đánh giá bằng Cross-validation 10 fold](../weka/figures/hinh-20.png)
 
-- **F-Measure**: trung bình điều hòa của Precision và Recall. F-Measure càng lớn thì phân loại càng tốt.
+![Hình 23: Kết quả J48 khi đánh giá bằng Supplied test set](../weka/figures/hinh-21.png)
 
-$$F = \frac{2 \cdot Precision \cdot Recall}{Precision + Recall}$$
+➢ Cây quyết định J48 học được gồm **129 nút (65 lá, độ sâu 36)**. Để khắc phục giới hạn hiển thị chữ nhỏ của cửa sổ *Visualize tree* (Hình 24), nhóm dựng lại toàn bộ cấu trúc 129 nút của cây từ mô hình xuất ra thành ba sơ đồ chi tiết (Hình 25–27). Nhánh trái kiểm tra liên tiếp các từ khóa rác (`2004`, `prescription`, `meds`, `sex`, `dealer`, `php`, `cheap`…), trong khi nhánh phải kiểm tra các từ nghiệp vụ nội bộ (`enron`, `hpl`, `daren`, `gas`, `attached`…).
 
-- **MCC** (Matthews Correlation Coefficient): hệ số tương quan giữa nhãn dự đoán và nhãn thực tế. MCC = 1 tương ứng phân loại hoàn hảo, MCC = 0 tương đương đoán ngẫu nhiên, MCC = −1 là hoàn toàn ngược.
-- **ROC Area**: diện tích dưới đường cong ROC, thể hiện khả năng xếp hạng mẫu dương tính cao hơn mẫu âm tính. Giá trị càng gần 1 càng tốt, 0,5 tương đương đoán ngẫu nhiên.
-- **PRC Area**: diện tích dưới đường cong Precision–Recall, phù hợp khi dữ liệu lệch lớp.
-- **Confusion Matrix** (ma trận nhầm lẫn): bảng đếm số mẫu theo cặp (lớp thực tế, lớp dự đoán), gồm TN, FP, FN, TP.
+![Hình 24: Phần gốc cây quyết định J48 trên cửa sổ Visualize tree của Weka](../weka/figures/hinh-22.png)
 
-## 3. So sánh với cây quyết định J48
+![Hình 25: Toàn bộ cây J48 – phần thân chính (nửa trên)](figures/j48-tree-a.png)
 
-### 3.1. Lý thuyết
+![Hình 26: Toàn bộ cây J48 – phần thân chính (nửa dưới, nhánh http <= 0)](figures/j48-tree-b.png)
 
-- J48 là cài đặt trong Weka của thuật toán C4.5 (Quinlan), phát triển từ ID3. Cây được xây dựng từ trên xuống. Tại mỗi nút, thuật toán chọn thuộc tính và ngưỡng chia tốt nhất, chia dữ liệu thành các tập con, rồi lặp lại cho đến khi nút thuần nhất hoặc quá ít mẫu.
-- Độ đo dùng để chọn thuộc tính là tỉ lệ độ lợi thông tin (Gain Ratio), giúp giảm thiên lệch của Information Gain về các thuộc tính nhiều giá trị:
+![Hình 27: Toàn bộ cây J48 – các nhánh con phụ A–D](figures/j48-tree-c.png)
 
-$$Entropy(D) = -\sum_{i=1}^{m} P_i \log_2 P_i$$
+### 3.2. Bốn mô hình mở rộng: Logistic Regression, SMO (Linear SVM), Random Forest và IBk (k-NN)
 
-$$Gain(A) = Entropy(D) - \sum_{j=1}^{v} \frac{|D_j|}{|D|} Entropy(D_j)$$
+1. **Hồi quy Logistic (Ridge $\lambda = 1{,}0$)**: Ước lượng trực tiếp xác suất hậu nghiệm $P(spam \mid x) = \sigma(w^\top x + b) = \frac{1}{1 + e^{-(w^\top x + b)}}$ bằng tối ưu hàm mất mát Cross-Entropy có điều chuẩn $L_2$. Mô hình xét đồng thời trọng số của toàn bộ 500 từ nên không bị ràng buộc bởi giả định độc lập điều kiện.
+2. **Máy vector hỗ trợ tuyến tính ($C = 1{,}0$, PolyKernel bậc 1)**: Tối ưu bài toán cực đại hóa lề phân cách thông qua hàm mất mát Hinge $\max(0, 1 - \tilde{y}_i(w^\top x_i + b))$ giải bằng thuật toán tối ưu tuần tự tối thiểu (*Sequential Minimal Optimization*) [6].
+3. **Rừng ngẫu nhiên (100 cây)**: Xây dựng tổ hợp 100 cây quyết định không cắt tỉa trên các mẫu *bootstrap* độc lập; mỗi nút chỉ chọn điểm chia trên tập con ngẫu nhiên các thuộc tính rồi lấy trung bình xác suất dự đoán [7].
+4. **k láng giềng gần nhất ($k = 5$, trọng số nghịch đảo khoảng cách)**: Phân lớp dựa trên khoảng cách Euclid tới $k = 5$ email huấn luyện gần nhất, có gán trọng số tỉ lệ nghịch với khoảng cách.
 
-$$SplitInfo_A(D) = -\sum_{j=1}^{v} \frac{|D_j|}{|D|} \log_2 \frac{|D_j|}{|D|}, \qquad GainRatio(A) = \frac{Gain(A)}{SplitInfo_A(D)}$$
+### 3.3. Đánh giá so sánh toàn diện 6 mô hình trên Weka
 
-- Với thuộc tính số (số lần xuất hiện của từ), C4.5 tìm ngưỡng $t$ để chia thành hai nhánh $\le t$ và $> t$.
-- Sau khi xây cây, J48 cắt tỉa (pruning) với hệ số tin cậy `confidenceFactor = 0.25` và yêu cầu tối thiểu `minNumObj = 2` mẫu ở mỗi lá để giảm quá khớp.
-- Ưu điểm: cho ra luật dạng "nếu... thì..." dễ hiểu. Hạn chế: với dữ liệu văn bản hàng trăm chiều và thưa, mỗi nút chỉ xét một từ nên cây dễ sâu, dễ quá khớp và thường kém hơn Naive Bayes.
+Bảng 8: Đối sánh kết quả 6 mô hình trên Weka qua ba phương pháp kiểm thử (Accuracy / F-Measure lớp spam)
 
-### 3.2. Kết quả thu được
-
-Giữ nguyên bộ lọc như mục 2.3, chỉ đổi `classifier` sang **trees → J48** (`confidenceFactor = 0.25`, `minNumObj = 2`) và chạy lại ba cách kiểm thử.
-
-![Hình 19: Kết quả J48 khi sử dụng Use training set](../weka/figures/hinh-19.png)
-
-![Hình 20: Kết quả J48 khi sử dụng Cross-validation](../weka/figures/hinh-20.png)
-
-![Hình 21: Kết quả J48 khi sử dụng Supplied test set](../weka/figures/hinh-21.png)
-
-➢ Cây quyết định thu được có **65 lá** và **129 nút**. Phần gốc của cây cho thấy các luật dễ hiểu: nếu email chứa từ `2004` thì là spam (86 mẫu), nếu không thì xét tiếp `prescription`, `meds`, `sex`, `dealer`…, mỗi nhánh "> 0" đều dẫn đến lá spam.
-
-![Hình 22: Phần gốc của cây quyết định J48](../weka/figures/hinh-22.png)
-
-Bảng 3: So sánh Naive Bayes và J48 trên Weka
-
-| Thống kê | NB – Training | J48 – Training | NB – CV 10 | J48 – CV 10 | NB – Test | J48 – Test |
-|---|---|---|---|---|---|---|
-| Accuracy | 94,71% | 95,54% | 94,25% | 93,05% | **93,06%** | 91,86% |
-| Kappa | 0,875 | 0,895 | 0,864 | 0,835 | **0,832** | 0,809 |
-| Precision (spam) | 0,893 | 0,898 | 0,886 | 0,864 | **0,865** | 0,815 |
-| Recall (spam) | 0,933 | 0,957 | 0,924 | 0,907 | 0,897 | **0,925** |
-| F-Measure (spam) | 0,912 | 0,927 | 0,905 | 0,885 | **0,881** | 0,867 |
-| ROC Area | 0,979 | 0,991 | 0,977 | 0,970 | **0,974** | 0,968 |
-| Thư hợp lệ bị chặn nhầm (FP) | 116 | 112 | 123 | 147 | **60** | 90 |
-
-➢ Nhận xét:
-
-- Trên chính tập huấn luyện, J48 cao hơn Naive Bayes (95,54% so với 94,71%), nhưng khi chuyển sang Cross-validation và tập kiểm thử thì J48 giảm mạnh hơn và thấp hơn Naive Bayes. Đây là dấu hiệu J48 quá khớp với dữ liệu huấn luyện.
-- Trên tập kiểm thử, J48 bắt được nhiều spam hơn một chút (Recall 0,925 so với 0,897) nhưng chặn nhầm nhiều thư hợp lệ hơn hẳn (90 so với 60 thư). Với bộ lọc thư, chặn nhầm thư hợp lệ là lỗi nghiêm trọng hơn, nên Naive Bayes phù hợp hơn.
-
-## 4. Kiểm định giả thuyết
-
-➢ Thiết kế thí nghiệm trên **Weka Experimenter**:
-
-- Dữ liệu: chỉ dùng tập huấn luyện `train.arff` (3495 email), không dùng tập kiểm thử, để tập kiểm thử không bị "dùng lại" cho việc so sánh mô hình.
-- Phương pháp: kiểm chứng chéo 10 fold, lặp lại 10 lần với các cách chia khác nhau, tổng cộng 100 lần đánh giá cho mỗi mô hình.
-- Hai mô hình: FilteredClassifier + NaiveBayesMultinomial và FilteredClassifier + J48, cùng một bộ lọc.
-- Các độ đo Precision, Recall, F-Measure được tính cho lớp **spam** (`classForIRStatistics` của ClassifierSplitEvaluator đặt về lớp spam).
-- Kiểm định: **Paired T-Tester (corrected)**, mức ý nghĩa **α = 0,05** (hai phía). Đây là kiểm định t ghép cặp có hiệu chỉnh phương sai (Nadeau và Bengio) cho kết quả kiểm chứng chéo lặp lại, vì các fold dùng chung dữ liệu huấn luyện nên không hoàn toàn độc lập:
-
-$$t = \frac{\bar{d}}{\sqrt{\left(\frac{1}{k} + \frac{n_2}{n_1}\right)\hat{\sigma}^2}}$$
-
-trong đó $\bar{d}$ và $\hat{\sigma}^2$ là trung bình và phương sai của hiệu số giữa hai mô hình trên $k = 100$ lần đánh giá, $n_2/n_1 = 1/9$ là tỉ lệ kích thước tập kiểm thử trên tập huấn luyện của mỗi fold.
-
-![Hình 23: Thiết lập thí nghiệm trên Weka Experimenter](../weka/figures/hinh-23.png)
-
-![Hình 24: Kết quả kiểm định F-Measure của lớp spam (base: Naive Bayes)](../weka/figures/hinh-24.png)
-
-Bảng 4: Kết quả kiểm định (trung bình ± độ lệch chuẩn trên 100 lần đánh giá)
-
-| Độ đo (lớp spam) | Naive Bayes | J48 | Kết quả Weka | Giá trị p (hai phía) |
+| Mô hình phân lớp (Weka 3.8.7) | Use training set (3.495) | Cross-validation 10 (3.495) | Supplied test set (1.498) | Độ chênh Train – Test |
 |---|---|---|---|---|
-| F-Measure | 0,905 ± 0,017 | 0,888 ± 0,024 | Khác biệt không có ý nghĩa | 0,072 |
-| Accuracy | 94,27% ± 1,09 | 93,16% ± 1,49 | Khác biệt không có ý nghĩa | 0,058 |
-| Precision | 0,887 ± 0,026 | 0,863 ± 0,030 | J48 kém hơn có ý nghĩa (*) | 0,037 |
-| Recall | 0,925 ± 0,021 | 0,914 ± 0,032 | (tính lại) Khác biệt không có ý nghĩa | 0,426 |
-| ROC Area | 0,976 ± 0,007 | 0,968 ± 0,012 | (tính lại) Khác biệt không có ý nghĩa | 0,079 |
+| **Random Forest** (`I=100`) | **99,71% / 0,995** | **97,08% / 0,951** | **97,40% / 0,955** | 2,31% |
+| **Logistic Regression** (`R=1.0`) | 98,63% / 0,977 | 95,88% / 0,932 | 96,26% / 0,937 | 2,37% |
+| **Naive Bayes Multinomial** (cơ sở) | 94,71% / 0,912 | 94,25% / 0,905 | 93,06% / 0,881 | **1,65%** |
+| **SMO – Linear SVM** (`C=1.0`) | 94,74% / 0,904 | 92,85% / 0,868 | 92,86% / 0,863 | 1,88% |
+| **J48 – Cây quyết định** (`C=0.25`) | 95,54% / 0,927 | 93,05% / 0,885 | 91,86% / 0,867 | 3,68% |
+| **IBk – k-NN** (`K=5`, Euclid) | 98,37% / 0,973 | 91,53% / 0,864 | 91,46% / 0,857 | 6,91% |
 
-*Ghi chú: cột "Kết quả Weka" của ba dòng F-Measure, Accuracy và Precision lấy từ tab Analyse (ký hiệu `*` nghĩa là mô hình so sánh kém hơn mô hình gốc có ý nghĩa thống kê). Hai dòng Recall và ROC Area không chạy trong tab Analyse; kết luận được nhóm tính lại theo đúng công thức trên. Toàn bộ cột giá trị p được nhóm tính lại từ tệp kết quả của Experimenter và khớp với kết luận của Weka ở ba dòng đầu.*
+Bảng 9: Tổng hợp các thống kê đánh giá của 6 mô hình trên tập kiểm thử độc lập Weka (1.498 email)
 
-➢ Kết luận kiểm định:
+| Mô hình (Weka) | Đúng / Sai | Accuracy | Kappa | MAE / RMSE | Precision | Recall | F-Measure | ROC Area |
+|---|---|---|---|---|---|---|---|---|
+| **Random Forest** | 1459 / 39 | **97,40%** | **0,936** | 0,086 / **0,170** | 0,951 | 0,958 | **0,955** | **0,992** |
+| **Logistic Regression** | 1442 / 56 | 96,26% | 0,910 | **0,065** / 0,178 | 0,912 | **0,963** | 0,937 | **0,992** |
+| **Naive Bayes** | 1394 / 104 | 93,06% | 0,832 | 0,067 / 0,233 | 0,865 | 0,897 | 0,881 | 0,974 |
+| **SMO (Linear SVM)** | 1391 / 107 | 92,86% | 0,816 | 0,071 / 0,267 | **0,955** | 0,788 | 0,863 | 0,886 |
+| **J48 (C4.5)** | 1376 / 122 | 91,86% | 0,809 | 0,097 / 0,243 | 0,815 | 0,925 | 0,867 | 0,968 |
+| **IBk (k=5)** | 1370 / 128 | 91,46% | 0,797 | 0,115 / 0,250 | 0,821 | 0,897 | 0,857 | 0,966 |
 
-- Naive Bayes đạt kết quả trung bình **cao hơn** J48 ở tất cả các độ đo.
-- Với độ đo chính là F-Measure của lớp spam, hiệu số là +0,018 với p = 0,072 > 0,05 (kiểm định hai phía). Do đó, ở mức ý nghĩa 0,05 **chưa đủ bằng chứng để bác bỏ H0**: Naive Bayes có F-Measure trung bình cao hơn, đúng với kỳ vọng, nhưng khác biệt này chưa có ý nghĩa thống kê.
-- Riêng **Precision** của lớp spam, Naive Bayes cao hơn J48 có ý nghĩa thống kê ở mức 0,05 (p = 0,037): trong các thư bị gắn nhãn spam, tỉ lệ thư thực sự là spam của Naive Bayes cao hơn. Kết quả này phù hợp với việc Naive Bayes chặn nhầm ít thư hợp lệ hơn trên tập kiểm thử (60 so với 90 thư). Tuy nhiên cần lưu ý nhóm kiểm định 5 độ đo cùng lúc mà không hiệu chỉnh đa so sánh, nên kết luận về Precision chỉ nên xem là bằng chứng ở mức vừa phải.
+*(Số lượng chặn nhầm thư hợp lệ FP / bỏ sót thư rác FN trên 1.498 email lần lượt là: Random Forest `21 / 18`, Logistic Regression `40 / 16`, Naive Bayes `60 / 44`, SMO `16 / 91`, J48 `90 / 32`, IBk `84 / 44`.)*
 
-## 5. Nhận xét và phân tích lỗi
+![Hình 28: Biểu đồ đối sánh 4 độ đo chính của 6 mô hình trên Weka (tập kiểm thử 1.498 email)](results/figures/compare_6models_weka.png)
 
-➢ Các từ mà mô hình Naive Bayes coi là đặc trưng nhất cho mỗi lớp (tỉ số $\log P(w \mid spam) - \log P(w \mid ham)$ lớn nhất và nhỏ nhất):
+## 4. Kiểm định giả thuyết thống kê 6 mô hình (Weka Experimenter)
 
-![Hình 25: Các từ đặc trưng nhất của mỗi lớp theo Naive Bayes](results/figures/top_words_nb.png)
+Trên **Weka Experimenter**, nhóm chạy 10 lần × 10-fold CV trên `train.arff` (100 lần đánh giá/mô hình = **600 lượt huấn luyện – kiểm thử** trong `experiment_6models.arff`), sử dụng kiểm định t ghép cặp có hiệu chỉnh phương sai (*PairedCorrectedTTester*, $\alpha = 0{,}05$ hai phía) với công thức Nadeau & Bengio:
 
-➢ Phân tích các trường hợp phân loại sai trên tập kiểm thử (60 thư ham bị nhận nhầm là spam và 44 thư spam bị bỏ sót):
+$$t = \frac{\bar{d}}{\sqrt{\left(\frac{1}{k} + \frac{n_2}{n_1}\right)\hat{\sigma}^2}}, \qquad k = 100,\ \frac{n_2}{n_1} = \frac{1}{9}$$
 
-| Loại lỗi | Ví dụ nội dung email (rút gọn) | Nguyên nhân |
+![Hình 29: Thiết lập thí nghiệm kiểm chứng chéo lặp lại 10×10 fold trên Weka Experimenter](../weka/figures/hinh-23.png)
+
+![Hình 30: Phân tích kiểm định Paired T-Tester (corrected) trên Weka Experimenter](../weka/figures/hinh-24.png)
+
+Bảng 10: Kết quả kiểm định thống kê 6 mô hình trên 100 fold đánh giá (base: Naive Bayes; `v`: tốt hơn NB có ý nghĩa; `*`: kém hơn NB có ý nghĩa ở mức 0,05)
+
+| Độ đo (spam) | Naive Bayes (base) | J48 | Logistic | SMO (SVM) | Random Forest | IBk (k=5) |
+|---|---|---|---|---|---|---|
+| **F-Measure** | 0,905 ± 0,017 | 0,888 ± 0,024 ;; p = 0,072 | **0,932 ± 0,017 (v)** ;; p = 2,9e-4 | 0,867 ± 0,028 (\*) ;; p = 1,8e-4 | **0,952 ± 0,014 (v)** ;; p = 3,0e-9 | 0,868 ± 0,021 (\*) ;; p = 2,1e-5 |
+| **Accuracy (%)** | 94,27 ± 1,09 | 93,16 ± 1,49 ;; p = 0,058 | **95,90 ± 1,04 (v)** ;; p = 3,1e-4 | 92,80 ± 1,39 (\*) ;; p = 0,0057 | **97,13 ± 0,82 (v)** ;; p = 1,8e-9 | 91,79 ± 1,37 (\*) ;; p = 7,9e-6 |
+| **Precision** | 0,887 ± 0,026 | 0,863 ± 0,030 (\*) ;; p = 0,037 | **0,917 ± 0,029 (v)** ;; p = 0,0049 | **0,953 ± 0,025 (v)** ;; p = 5,5e-9 | **0,943 ± 0,019 (v)** ;; p = 3,2e-9 | 0,830 ± 0,031 (\*) ;; p = 3,0e-6 |
+| **Recall** | 0,925 ± 0,021 | 0,914 ± 0,032 ;; p = 0,426 | **0,949 ± 0,020 (v)** ;; p = 0,0169 | 0,796 ± 0,045 (\*) ;; p = 8,5e-15 | **0,961 ± 0,018 (v)** ;; p = 4,2e-4 | 0,911 ± 0,028 ;; p = 0,227 |
+| **ROC Area** | 0,976 ± 0,007 | 0,968 ± 0,012 ;; p = 0,079 | **0,990 ± 0,005 (v)** ;; p = 6,2e-7 | 0,890 ± 0,022 (\*) ;; p = 4,9e-19 | **0,994 ± 0,003 (v)** ;; p = 1,5e-10 | 0,970 ± 0,009 ;; p = 0,119 |
+
+➢ **Kết luận kiểm định giả thuyết** (đối chiếu cặp giả thuyết $H_0 / H_1$ ở mục I.4 với mức ý nghĩa $\alpha = 0{,}05$, hai phía, theo độ đo chính F-Measure của lớp spam):
+
+- **Bác bỏ $H_0$, chấp nhận $H_1$** đối với **4 mô hình** gồm **Random Forest**, **Logistic Regression**, **SMO** và **IBk** (đều có $p < 0{,}001 < 0{,}05$). Cụ thể, Random Forest ($p = 3{,}0\times 10^{-9}$) và Logistic Regression ($p = 2{,}9\times 10^{-4}$) đạt F-Measure cao hơn Naive Bayes có ý nghĩa thống kê (`v`), trong khi SMO ($p = 1{,}8\times 10^{-4}$) và IBk ($p = 2{,}1\times 10^{-5}$) đạt F-Measure thấp hơn Naive Bayes có ý nghĩa thống kê (`*`) trên biểu diễn đếm từ mặc định của Weka.
+- **Chưa đủ bằng chứng bác bỏ $H_0$** đối với **J48** ($p = 0{,}072 > 0{,}05$): mặc dù Naive Bayes có F-Measure trung bình cao hơn J48 (+0,017), mức chênh lệch này chưa đạt ngưỡng ý nghĩa thống kê ở $\alpha = 0{,}05$ (riêng ở độ đo phụ Precision, Naive Bayes cao hơn J48 có ý nghĩa với $p = 0{,}037$).
+
+## 5. Phân tích chuyên sâu kết quả thực nghiệm và trường hợp lỗi
+
+1. **Giải thích sự vượt trội của Random Forest và Logistic Regression (`v`, $p < 0{,}001$)**: Trong email spam, nhiều từ khóa xuất hiện theo cụm tương quan mạnh (`free` đi kèm `money`, `click`, `http`). Naive Bayes cộng độc lập từng log-tỉ-số nên dễ đánh giá quá mức khi gặp từ trùng lặp, trong khi Logistic Regression điều chỉnh trọng số đồng thời dưới điều chuẩn $L_2$. Mặt khác, Random Forest kết hợp 100 cây con ngẫu nhiên đã triệt tiêu phương sai của cây đơn J48, giúp giảm lỗi chặn nhầm thư thật từ **90 thư (J48)** xuống chỉ còn **21 thư (Random Forest)**.
+2. **Phân tích hiện tượng quá khớp (*Overfitting Gap*)**: Ở Bảng 8, Naive Bayes có độ sụt giảm Accuracy từ Training sang Test nhỏ nhất (**1,65%**), chứng tỏ mô hình ít tham số rất bền vững. Ngược lại, **IBk ($k=5$)** sụt tới **6,91%** (98,37% xuống 91,46%) và **J48** sụt **3,68%** do khoảng cách Euclid trong không gian đếm từ 500 chiều bị chi phối bởi độ dài văn bản và cây quyết định sâu 36 tầng bị khớp quá sát vào tập huấn luyện.
+3. **Đánh đổi Precision – Recall ở SMO (Linear SVM)**: Trên Weka, SMO mặc định chuẩn hóa min–max từng cột tần suất từ về $[0, 1]$. Vì các từ công việc như `W_enron` có giá trị cực đại tới 146 lần, giá trị sau chuẩn hóa của phần lớn email bị co nhỏ gần 0, làm biên quyết định dịch về phía bảo thủ: SMO đạt **Precision cao nhất toàn bảng (0,955 – chỉ chặn nhầm 16/1.069 thư hợp lệ)** nhưng bỏ sót nhiều spam hơn (Recall 0,788). Khi chuyển sang biểu diễn nhị phân $0/1$ tự cài đặt ở mục IV.2, nhược điểm co tỷ lệ này được khắc phục hoàn toàn và F-Measure của Linear SVM tăng từ 0,863 lên **0,923**.
+
+![Hình 31: Các từ vựng đặc trưng nhất đẩy dự đoán về lớp Spam (đỏ) và lớp Ham (xanh) theo Naive Bayes](results/figures/top_words_nb.png)
+
+Bảng 11: Phân tích các trường hợp phân loại sai tiêu biểu trên tập kiểm thử
+
+| Loại lỗi phân lớp | Nội dung email thực tế (rút gọn) | Nguyên nhân kỹ thuật |
 |---|---|---|
-| Thư spam bị bỏ sót | "Subject: " (thư chỉ có tiêu đề rỗng) | Không có từ nào để mô hình dựa vào, chỉ còn xác suất tiên nghiệm nghiêng về ham |
-| Thư spam bị bỏ sót | "Subject: holiday e - cards" | Quá ngắn, các từ không đặc trưng cho spam |
-| Thư ham bị chặn nhầm | "Subject: important video announcement … please go to to access the video" | Thư nội bộ nhưng dùng lối viết giống thư quảng cáo |
-| Thư ham bị chặn nhầm | "Subject: please note my new email address … yahoo . com" | Chứa địa chỉ email cá nhân, ít từ đặc trưng công việc |
+| Bỏ sót spam (*False Negative*) | `"Subject: "` (thư rỗng phần thân) | Không khớp bất kỳ từ nào trong 500 thuộc tính; mô hình rơi về tiên nghiệm lớp Ham (70,4%) |
+| Bỏ sót spam (*False Negative*) | `"Subject: holiday e - cards"` | Văn bản quá ngắn (3 từ phổ thông), không chứa từ khóa quảng cáo đặc thù |
+| Chặn nhầm ham (*False Positive*) | `"Subject: important video announcement … please go to to access the video"` | Thông báo nội bộ nhưng dùng cấu trúc kêu gọi bấm liên kết giống hệt email quảng cáo |
+| Chặn nhầm ham (*False Positive*) | `"Subject: please note my new email address … yahoo . com"` | Thư cá nhân ngắn, vắng bóng từ vựng nghiệp vụ Enron nhưng lại chứa tên miền thư miễn phí |
 
-➢ Nhận xét chung:
+## 6. Kiểm thử khả năng tổng quát hóa trên nguồn khác (SpamAssassin)
 
-- Ưu điểm của Naive Bayes: huấn luyện và dự đoán rất nhanh, độ chính xác cao trên dữ liệu cùng nguồn (93,06% trên tập kiểm thử), kết quả dễ giải thích qua các từ đóng góp.
-- Hạn chế: mô hình phụ thuộc mạnh vào từ vựng của dữ liệu huấn luyện; thư quá ngắn hoặc không chứa từ đặc trưng dễ bị phân loại sai; xác suất dự đoán thường bị đẩy về gần 0 hoặc 1 nên không nên hiểu là "độ tin cậy" thực sự.
+Để đánh giá công bằng hiện tượng lệch miền trên cùng một biểu diễn đầu vào, nhóm sử dụng cả **6 mô hình tự cài đặt bằng Python** (học trên bộ đặc trưng nhị phân 1.000 từ $\chi^2$ từ tập huấn luyện Enron, trình bày ở mục IV.2) để dự đoán trực tiếp **5.267 email sạch của bộ SpamAssassin** [10] mà không huấn luyện lại. Lưu ý rằng các chỉ số trên `Enron Test` trong Bảng 12 (ví dụ Naive Bayes đạt 93,79%) đều thuộc nhánh Python dùng 1.000 từ nhị phân để đối chiếu đồng nhất với `SpamAssassin`, nên khác nhẹ so với kết quả nhánh Weka dùng 500 từ đếm tần suất ở Bảng 7–9 (93,06%).
 
-## 6. Kiểm thử trên nguồn dữ liệu khác (SpamAssassin)
+Bảng 12: Đối sánh kết quả 6 mô hình Python tự cài đặt (1.000 từ $\chi^2$) giữa tập Enron Test và nguồn ngoài SpamAssassin
 
-Để đánh giá khả năng tổng quát hóa, nhóm dùng mô hình Python tự cài đặt (mục IV) đã học trên tập huấn luyện Enron để dự đoán bộ dữ liệu **SpamAssassin** [10], một nguồn email hoàn toàn khác (sau khi làm sạch còn 5267 email: 3912 ham, 1355 spam). Bộ dữ liệu này không được dùng trong huấn luyện.
+| Mô hình (Python tự cài đặt) | Accuracy (Enron Test) | F-Measure (Enron Test) | Accuracy (SpamAssassin) | Precision (SA) | Recall (SA) | F-Measure (SA) |
+|---|---|---|---|---|---|---|
+| **Logistic Regression** | **96,66%** | **0,943** | 59,33% | 0,382 | 0,942 | 0,544 |
+| **Random Forest** (50 cây) | 95,66% | 0,925 | 59,71% | 0,381 | 0,904 | 0,536 |
+| **Linear SVM** | 95,39% | 0,923 | 55,82% | 0,361 | 0,931 | 0,520 |
+| **k-NN ($k=5$, Cosine)** | 94,53% | 0,898 | **74,52%** | **0,504** | 0,622 | **0,557** |
+| **Multinomial Naive Bayes** | 93,79% | 0,896 | 44,33% | 0,314 | **0,985** | 0,476 |
+| **Cây quyết định (CART)** | 92,66% | 0,880 | 44,88% | 0,294 | 0,815 | 0,432 |
 
-Bảng 5: Kết quả trên tập kiểm thử Enron và trên SpamAssassin
+![Hình 32: Ma trận nhầm lẫn của mô hình cơ sở Naive Bayes trên bộ SpamAssassin ngoài nguồn](results/figures/confusion_nb_external.png)
 
-| Mô hình | Tập dữ liệu | Accuracy | Precision (spam) | Recall (spam) | F-Measure (spam) |
-|---|---|---|---|---|---|
-| Naive Bayes | Enron – test (1498) | 93,79% | 0,859 | 0,937 | 0,896 |
-| Naive Bayes | SpamAssassin (5267) | 44,33% | 0,314 | 0,985 | 0,476 |
-| Cây quyết định | Enron – test (1498) | 92,66% | 0,828 | 0,939 | 0,880 |
-| Cây quyết định | SpamAssassin (5267) | 44,88% | 0,294 | 0,816 | 0,432 |
-
-![Hình 26: Ma trận nhầm lẫn của Naive Bayes trên SpamAssassin](results/figures/confusion_nb_external.png)
-
-➢ Nhận xét:
-
-- Khi chuyển sang nguồn dữ liệu khác, độ chính xác của cả hai mô hình giảm mạnh từ khoảng 93% xuống khoảng 44%. Nguyên nhân chủ yếu là **lệch miền dữ liệu**: mô hình học được rất nhiều từ đặc thù của thư nội bộ Enron (như `enron`, `hpl`, `gas`, `meter`) làm dấu hiệu của thư hợp lệ. Thư hợp lệ của SpamAssassin không chứa các từ này nên phần lớn bị gắn nhầm là spam (2911 thư ham bị chặn nhầm với Naive Bayes).
-- Recall của lớp spam vẫn rất cao (Naive Bayes bắt được 98,5% thư spam), chứng tỏ mô hình vẫn nhận ra đặc điểm của thư rác, nhưng mất khả năng nhận ra thư hợp lệ của tổ chức khác.
-- Kết luận: mô hình chỉ nên dùng cho dữ liệu cùng nguồn với dữ liệu huấn luyện. Muốn áp dụng rộng hơn cần huấn luyện trên dữ liệu đa dạng từ nhiều tổ chức (hướng phát triển).
-
+➢ Phân tích hiện tượng lệch miền (*Domain Shift*): Trên SpamAssassin, Recall lớp spam của hầu hết mô hình vẫn rất cao (90,4%–98,5%), chứng tỏ từ vựng thư rác có tính phổ quát cao; tuy nhiên thư hợp lệ của SpamAssassin không chứa các từ nội bộ (`enron`, `hpl`, `gas`) nên bị Naive Bayes và Cây quyết định gắn nhầm thành spam hàng loạt (Accuracy ~44%). Đáng chú ý, **k-NN dùng độ tương đồng Cosine đạt tới 74,52% Accuracy (F-Measure cao nhất 0,557)** nhờ chỉ dự đoán spam khi văn bản mới thực sự chia sẻ nhiều từ khóa với các mẫu spam láng giềng thay vì bị chi phối bởi sự vắng mặt của từ nội bộ Enron.

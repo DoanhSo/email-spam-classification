@@ -4,6 +4,7 @@ import json
 import arff
 
 from spam_detector.inference import TextPredictor
+from spam_detector.model_releases import ModelTextPredictor
 from spam_detector.nb_release import NBTextPredictor
 from spam_detector.report_experiments import run_report_experiments
 
@@ -30,11 +31,15 @@ def test_report_run_small(tmp_path):
                                      out, artifacts, k=20)
     saved = json.loads((out / "results.json").read_text(encoding="utf-8"))
     assert saved == summary
-    for model in ("nb", "tree"):
+    for model in ("nb", "tree", "lr", "svm", "rf", "knn"):
         assert set(saved[model]) >= {"test", "external"}
         assert saved[model]["test"]["n_samples"] == 8 and saved[model]["external"]["n_samples"] == 3
-    for name in ("confusion_nb_test", "confusion_nb_external", "confusion_tree_test",
-                 "confusion_tree_external", "top_words_nb"):
+        assert (out / "figures" / f"confusion_{model}_test.png").is_file()
+        assert (out / "figures" / f"confusion_{model}_external.png").is_file()
+    for name in ("top_words_nb", "loss_curves_lr_svm", "compare_6models_python"):
         assert (out / "figures" / f"{name}.png").is_file(), name
     assert NBTextPredictor(artifacts / "nb-weka7030-v1").predict_texts(["free money"])[0]["label"] == 1
     assert TextPredictor(artifacts / "tree-weka7030-v1").predict_texts(["free money"])[0]["label"] in (0, 1)
+    for adapter in ("lr", "svm", "rf", "knn"):
+        pred = ModelTextPredictor(artifacts / f"{adapter}-weka7030-v1", expected_adapter=adapter).predict_texts(["free money winner"])[0]
+        assert pred["label"] == 1
